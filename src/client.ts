@@ -3,6 +3,14 @@ import { BangcleCodec } from "./crypto/bangcle";
 import { md5Hex, pwdLoginKey, sha1Mixed, computeCheckcode } from "./crypto/hashing";
 import { buildSignString } from "./crypto/signing";
 import { aesEncryptHex, aesDecryptUtf8 } from "./crypto/aes";
+import {
+  getVehicles,
+  getVehicleRealtime,
+  getVehicleGps,
+  getVehicleHvac,
+  getVehicleCharging,
+  getVehicleEnergy
+} from "./api";
 
 export interface DeviceProfile {
   ostype: string;
@@ -190,7 +198,7 @@ export class Session {
 }
 
 export class BydClient {
-  private config: BydConfig;
+  public config: BydConfig;
   private codec: BangcleCodec;
   private session: Session | null = null;
 
@@ -478,7 +486,7 @@ export class BydClient {
   /**
    * Construit la charge utile interne de base commune à la plupart des endpoints de véhicule.
    */
-  private buildInnerBase(vin?: string, requestSerial?: string): Record<string, string> {
+  public buildInnerBase(vin?: string, requestSerial?: string): Record<string, string> {
     const payload: Record<string, string> = {
       deviceType: this.config.device.device_type,
       imeiMD5: this.config.device.imei_md5,
@@ -500,8 +508,7 @@ export class BydClient {
    * Récupère la liste de tous les véhicules enregistrés sur le compte.
    */
   public async getVehicles(): Promise<any[]> {
-    const inner = this.buildInnerBase();
-    return this.postTokenJson("/app/account/getAllListByUserId", inner);
+    return getVehicles(this);
   }
 
   /**
@@ -512,84 +519,7 @@ export class BydClient {
     vin: string,
     options?: { pollAttempts?: number; pollIntervalMs?: number }
   ): Promise<VehicleRealtimeData> {
-    const pollAttempts = options?.pollAttempts ?? 10;
-    const pollIntervalMs = options?.pollIntervalMs ?? 2000;
-
-    // Phase 1 : Déclenchement de la requête en temps réel (Trigger)
-    const triggerInner = {
-      ...this.buildInnerBase(vin),
-      energyType: "1", // 1 = EV par défaut
-      tboxVersion: this.config.tbox_version,
-    };
-
-    const triggerRes = await this.postTokenJson(
-      "/vehicleInfo/vehicle/vehicleRealTimeRequest",
-      triggerInner
-    );
-
-    if (this.isReadyRaw(triggerRes)) {
-      return triggerRes;
-    }
-
-    const requestSerial = triggerRes.requestSerial;
-    if (!requestSerial) {
-      return triggerRes;
-    }
-
-    // Phase 2 : Polling HTTP
-    for (let attempt = 1; attempt <= pollAttempts; attempt++) {
-      // Pause
-      await new Promise((resolve) => setTimeout(resolve, pollIntervalMs));
-
-      try {
-        const pollInner = {
-          ...this.buildInnerBase(vin, requestSerial),
-          energyType: "1",
-          tboxVersion: this.config.tbox_version,
-        };
-
-        const pollRes = await this.postTokenJson(
-          "/vehicleInfo/vehicle/vehicleRealTimeResult",
-          pollInner
-        );
-
-        if (this.isReadyRaw(pollRes)) {
-          return pollRes;
-        }
-      } catch (e: any) {
-        // En cas d'erreur de polling, on continue
-      }
-    }
-
-    throw new Error(`Impossible d'obtenir des données en temps réel fraîches après ${pollAttempts} tentatives.`);
-  }
-
-  /**
-   * Détermine si le payload brut contient des données réelles et utilisables.
-   */
-  private isReadyRaw(vehicleInfo: Partial<VehicleRealtimeData>): boolean {
-    if (!vehicleInfo || typeof vehicleInfo !== "object") {
-      return false;
-    }
-    // Si hors ligne
-    if (vehicleInfo.onlineState === 0) {
-      return false;
-    }
-    // Si au moins un pneu a une pression positive
-    const tireFields = [
-      "leftFrontTirepressure",
-      "rightFrontTirepressure",
-      "leftRearTirepressure",
-      "rightRearTirepressure",
-    ];
-    if (tireFields.some((f) => parseFloat(vehicleInfo[f] || "0") > 0)) {
-      return true;
-    }
-    // Si horodatage valide supérieur à 0
-    if (vehicleInfo.time && Number(vehicleInfo.time) > 0) {
-      return true;
-    }
-    return false;
+    return getVehicleRealtime(this, vin, options);
   }
 
   /**
@@ -600,78 +530,21 @@ export class BydClient {
     vin: string,
     options?: { pollAttempts?: number; pollIntervalMs?: number }
   ): Promise<any> {
-    const pollAttempts = options?.pollAttempts ?? 10;
-    const pollIntervalMs = options?.pollIntervalMs ?? 2000;
-
-    // Phase 1 : Trigger du GPS
-    const triggerInner = this.buildInnerBase(vin);
-    const triggerRes = await this.postTokenJson(
-      "/control/getGpsInfo",
-      triggerInner
-    );
-
-    if (this.isGpsReady(triggerRes)) {
-      return triggerRes;
-    }
-
-    const requestSerial = triggerRes.requestSerial;
-    if (!requestSerial) {
-      return triggerRes;
-    }
-
-    // Phase 2 : Polling HTTP
-    for (let attempt = 1; attempt <= pollAttempts; attempt++) {
-      await new Promise((resolve) => setTimeout(resolve, pollIntervalMs));
-
-      try {
-        const pollInner = this.buildInnerBase(vin, requestSerial);
-        const pollRes = await this.postTokenJson(
-          "/control/getGpsInfoResult",
-          pollInner
-        );
-
-        if (this.isGpsReady(pollRes)) {
-          return pollRes;
-        }
-      } catch (e: any) {
-        // Ignorer les erreurs temporaires lors du polling
-      }
-    }
-
-    throw new Error(`Impossible d'obtenir des données GPS fraîches après ${pollAttempts} tentatives.`);
-  }
-
-  /**
-   * Vérifie si le payload brut contient des données GPS valides (prêtes).
-   */
-  private isGpsReady(gpsInfo: any): boolean {
-    if (!gpsInfo || typeof gpsInfo !== "object") {
-      return false;
-    }
-    const keys = Object.keys(gpsInfo);
-    if (keys.length === 0) {
-      return false;
-    }
-    if (keys.length === 1 && keys[0] === "requestSerial") {
-      return false;
-    }
-    return true;
+    return getVehicleGps(this, vin, options);
   }
 
   /**
    * Récupère l'état actuel de la climatisation (HVAC).
    */
   public async getVehicleHvac(vin: string): Promise<any> {
-    const inner = this.buildInnerBase(vin);
-    return this.postTokenJson("/control/getStatusNow", inner);
+    return getVehicleHvac(this, vin);
   }
 
   /**
    * Récupère le statut de charge intelligente (Charging).
    */
   public async getVehicleCharging(vin: string): Promise<any> {
-    const inner = this.buildInnerBase(vin);
-    return this.postTokenJson("/control/smartCharge/homePage", inner);
+    return getVehicleCharging(this, vin);
   }
 
   /**
@@ -679,11 +552,6 @@ export class BydClient {
    * powerType : "0" (EV), "1" (ICE), ou "2" (Hybrid)
    */
   public async getVehicleEnergy(vin: string, powerType: string = "0"): Promise<any> {
-    const inner = {
-      ...this.buildInnerBase(vin),
-      powerType,
-      requestType: 0,
-    };
-    return this.postTokenJson("/vehicleInfo/vehicle/getEnergyConsumption", inner);
+    return getVehicleEnergy(this, vin, powerType);
   }
 }

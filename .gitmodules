@@ -1,0 +1,3 @@
+[submodule "hass-byd-vehicle"]
+	path = hass-byd-vehicle
+	url = https://github.com/jkaberg/hass-byd-vehicle.git

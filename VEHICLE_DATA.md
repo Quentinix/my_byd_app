@@ -1,0 +1,164 @@
+# Dictionnaire des Données Véhicule BYD
+
+Ce document répertorie, catégorise et explique chaque clé de données retournée par l'API temps réel de BYD (`getVehicleRealtime`), sur la base des données de test fournies.
+
+---
+
+## 📊 1. État Général et Alimentation
+
+| Clé | Valeur exemple | Catégorie / Signification | Explication & Notes |
+| :--- | :---: | :--- | :--- |
+| `vehicleState` | `2` | État global du véhicule | Probablement un code d'état. `2` correspond généralement à "Garé et Verrouillé" (Parked/Locked). |
+| `onlineState` | `1` | Statut de connexion | `1` = En ligne 🟢, `0` = Hors ligne 🔴. |
+| `pwr` | `2` | État de démarrage (Power State) | Indique l'état du contact (ex: `2` pour éteint/verrouillé, d'autres valeurs pour ACC ou Démarré). |
+| `waitStatus` | `0` | Statut d'attente (Wait Status) | `0` = Prêt ou pas d'attente active. |
+| `okLight` | `0` | Témoin "READY" (OK) | Indique si le témoin "OK" du tableau de bord est allumé (prêt à rouler). `0` = Éteint. |
+| `powerSystem` | `0` | Système de puissance haute tension | Statut du système haute tension. `0` = Inactif ou Normal. |
+| `engineStatus` | `0` | État du moteur thermique (ICE) | `0` = Éteint / Non démarré (courant sur un véhicule électrique ou hybride à l'arrêt). |
+| `time` | `1784118271` | Horodatage (Timestamp) | Timestamp UNIX en secondes correspondant au moment de la mesure. |
+| `vehicleTimeZone` | `'Europe/Paris'` | Fuseau horaire du véhicule | Indique la zone géographique de l'horloge interne du véhicule. |
+
+---
+
+## 🔋 2. Batterie Haute Tension et Charge
+
+| Clé | Valeur exemple | Catégorie / Signification | Explication & Notes |
+| :--- | :---: | :--- | :--- |
+| `elecPercent` | `75` | Niveau de batterie (SoC) | Pourcentage restant de la batterie de traction (75 %). |
+| `powerBattery` | `0` | État de puissance de la batterie | **Doute** : Peut indiquer la puissance instantanée de la batterie (0 kW) ou son état de santé. À 0 lorsque le véhicule est à l'arrêt. |
+| `powerBatteryConnection` | `-1` | Connexion de la batterie HT | **Doute** : `-1` indique probablement un état non connecté ou inconnu (relais haute tension ouverts car le véhicule est éteint). |
+| `batteryHeatState` | `0` | Chauffage de la batterie | État du réchauffeur de batterie. `0` = Éteint. |
+| `chargeState` | `-1` | État physique de charge | `-1` = Non branché ou indéterminé. |
+| `chargingState` | `-1` | État logique de la charge | `-1` = Inactif (non en cours de charge). |
+| `chargingSystem` | `0` | Système de charge | Statut du système de charge. `0` = Normal / Inactif. |
+| `chargeHeatState` | `0` | Chauffage durant la charge | Indique si le réchauffeur de batterie est actif pendant une recharge. `0` = Éteint. |
+| `remainingHours` | `-1` | Heures de charge restantes | `-1` = Non applicable (le véhicule ne charge pas). |
+| `remainingMinutes` | `-1` | Minutes de charge restantes | `-1` = Non applicable. |
+| `fullHour` | `-1` | Estimation d'heures avant charge complète | `-1` = Non applicable. |
+| `fullMinute` | `-1` | Estimation de minutes avant charge complète | `-1` = Non applicable. |
+| `lessOneMin` | `false` | Charge finie dans moins de 1 minute | Indicateur booléen. `false` = Non applicable ou faux. |
+| `rate` | `-999` | Puissance de charge / Taux de charge | **Doute** : Valeur par défaut `-999` indiquant que le chargeur est déconnecté et qu'aucune puissance n'est mesurable. |
+| `bookingChargeState` | `0` | Planification de charge | `0` = Pas de recharge planifiée active ou désactivé. |
+| `bookingChargingHour` | `0` | Heure programmée pour la charge | Heure de début de la charge programmée. |
+| `bookingChargingMinute` | `0` | Minute programmée pour la charge | Minute de début de la charge programmée. |
+
+---
+
+## 🛣️ 3. Autonomie et Consommation
+
+| Clé | Valeur exemple | Catégorie / Signification | Explication & Notes |
+| :--- | :---: | :--- | :--- |
+| `totalMileage` | `39790` | Odomètre total principal | Kilométrage total parcouru par le véhicule (39790 km). |
+| `totalMileageV2` | `39790` | Odomètre V2 | Kilométrage total (nouvelle version/précision de l'API). |
+| `totalMileageV2Unit` | `'km'` | Unité de distance odomètre | Unité associée à l'odomètre (`km`). |
+| `evEndurance` | `320` | Autonomie électrique estimée | Autonomie restante estimée sur la batterie en km (320 km). |
+| `enduranceMileage` | `-1` | Autonomie thermique/combinée | `-1` = Non applicable (véhicule 100% électrique ou moteur essence inutilisé/réservoir vide). |
+| `enduranceMileageV2` | `-1` | Autonomie V2 | Autonomie thermique/hybride V2. `-1` = Non applicable. |
+| `enduranceMileageV2Unit` | `'km'` | Unité de distance d'autonomie | Unité associée à l'autonomie (`km`). |
+| `oilEndurance` | `-1` | Autonomie sur carburant essence | `-1` = Pas de carburant ou véhicule 100% électrique. |
+| `oilPercent` | `0` | Niveau de carburant (%) | `0` = Réservoir vide ou non applicable. |
+| `totalOil` | `0` | Quantité totale d'essence (L) | `0` = Non applicable ou réservoir vide. |
+| `energyConsumption` | `'--'` | Consommation d'énergie instantanée | Indisponible (`--`) car le véhicule est à l'arrêt. |
+| `totalConsumption` | `'--升/百公里'` | Consommation moyenne globale | Indisponible (`--`). L'unité est en chinois "升/百公里" (Litres/100km). |
+| `totalConsumptionEn` | `'--L/100km'` | Consommation moyenne (anglais) | Version anglaise de la consommation moyenne. Indisponible (`--L/100km`). |
+| `nearestEnergyConsumption` | `'--'` | Consommation récente (court terme) | Indisponible (`--`) à l'arrêt. |
+| `nearestEnergyConsumptionUnit` | `'--'` | Unité de la consommation récente | Indisponible (`--`). |
+| `recent50kmEnergy` | `'--'` | Consommation sur les derniers 50 km | Indisponible (`--`). |
+
+---
+
+## 🚗 4. Portes, Fenêtres et Serrures
+
+| Clé | Valeur exemple | Catégorie / Signification | Explication & Notes |
+| :--- | :---: | :--- | :--- |
+| `leftFrontDoor` | `0` | Porte avant gauche ouverte/fermée | `0` = Fermée, `1` = Ouverte. |
+| `leftFrontDoorLock` | `2` | Serrure porte avant gauche | `2` = Verrouillée, `1` = Déverrouillée. |
+| `rightFrontDoor` | `0` | Porte avant droite ouverte/fermée | `0` = Fermée, `1` = Ouverte. |
+| `rightFrontDoorLock` | `2` | Serrure porte avant droite | `2` = Verrouillée. |
+| `leftRearDoor` | `0` | Porte arrière gauche ouverte/fermée | `0` = Fermée. |
+| `leftRearDoorLock` | `2` | Serrure porte arrière gauche | `2` = Verrouillée. |
+| `rightRearDoor` | `0` | Porte arrière droite ouverte/fermée | `0` = Fermée. |
+| `rightRearDoorLock` | `2` | Serrure porte arrière droite | `2` = Verrouillée. |
+| `forehold` | `0` | Capot avant (Frunk / Bonnet) | `0` = Fermé, `1` = Ouvert. |
+| `trunkLid` | `0` | Hayon arrière (Coffre) | `0` = Fermé, `1` = Ouvert. |
+| `trunkLidLower` | `-1` | Partie inférieure du hayon | **Doute** : `-1` indique probablement l'absence de hayon en deux parties ou statut inconnu. |
+| `slidingDoor` | `0` | Portière latérale coulissante | `0` = Fermée ou non présente. |
+| `slidingDoorLock` | `2` | Serrure de portière coulissante | `2` = Verrouillée ou non applicable. |
+| `leftFrontWindow` | `1` | Statut vitre avant gauche | `1` = Fermée, `0` = Ouverte / Entrouverte. |
+| `leftFrontWindowPct` | `0` | Pourcentage d'ouverture vitre AV G | `0` = Fermée à 100%. |
+| `rightFrontWindow` | `1` | Statut vitre avant droite | `1` = Fermée. |
+| `rightFrontWindowPct` | `0` | Pourcentage d'ouverture vitre AV D | `0` = Fermée. |
+| `leftRearWindow` | `1` | Statut vitre arrière gauche | `1` = Fermée. |
+| `leftRearWindowPct` | `0` | Pourcentage d'ouverture vitre AR G | `0` = Fermée. |
+| `rightRearWindow` | `1` | Statut vitre arrière droite | `1` = Fermée. |
+| `rightRearWindowPct` | `0` | Pourcentage d'ouverture vitre AR D | `0` = Fermée. |
+| `skylight` | `0` | Toit ouvrant / Velum | `0` = Fermé. |
+
+---
+
+## ❄️ 5. Climatisation et Confort des Sièges
+
+| Clé | Valeur exemple | Catégorie / Signification | Explication & Notes |
+| :--- | :---: | :--- | :--- |
+| `airRunState` | `0` | État de fonctionnement de la clim | `0` = Éteinte. |
+| `tempInCar` | `-129` | Température intérieure de l'habitacle | **Doute** : La valeur `-129` est une valeur par défaut hors limites (probablement un code d'erreur / valeur brute indiquant que le capteur est éteint avec la climatisation). |
+| `mainSettingTemp` | `0` | Température de consigne conducteur | `0` = Climatisation coupée ou température réglée sur Low. |
+| `mainSettingTempNew` | `0` | Température de consigne (nouveau format)| `0` = Climatisation coupée. |
+| `steeringWheelHeatState` | `0` | Chauffage du volant | `0` = Désactivé. |
+| `mainSeatHeatState` | `1` | Chauffage du siège conducteur | `1` = Niveau de chauffage actif (ex : Niveau 1). |
+| `mainSeatVentilationState` | `0` | Ventilation du siège conducteur | `0` = Désactivé. |
+| `copilotSeatHeatState` | `1` | Chauffage du siège passager | `1` = Niveau de chauffage actif (ex : Niveau 1). |
+| `copilotSeatVentilationState` | `0` | Ventilation du siège passager | `0` = Désactivé. |
+| `lrSeatHeatState` | `0` | Chauffage siège arrière gauche | `0` = Désactivé. |
+| `lrSeatVentilationState` | `0` | Ventilation siège arrière gauche | `0` = Désactivé. |
+| `rrSeatHeatState` | `0` | Chauffage siège arrière droit | `0` = Désactivé. |
+| `rrSeatVentilationState` | `0` | Ventilation siège arrière droit | `0` = Désactivé. |
+| `lrThirdHeatState` | `0` | Chauffage 3e rangée gauche | `0` = Désactivé ou absent. |
+| `lrThirdVentilationState` | `0` | Ventilation 3e rangée gauche | `0` = Désactivé ou absent. |
+| `rrThirdHeatState` | `0` | Chauffage 3e rangée droite | `0` = Désactivé ou absent. |
+| `rrThirdVentilationState` | `0` | Ventilation 3e rangée droite | `0` = Désactivé ou absent. |
+| `standByCarList` | `[...]` | Liste des démarrages de confort programmés | Tableau contenant les horaires et paramètres de pré-climatisation programmés. |
+
+---
+
+## 🚗 6. Pneus (TPMS)
+
+| Clé | Valeur exemple | Catégorie / Signification | Explication & Notes |
+| :--- | :---: | :--- | :--- |
+| `tirepressureSystem` | `0` | Système TPMS global | Statut du TPMS. `0` = OK / Pas d'anomalie. |
+| `tirePressUnit` | `3` | Unité de pression | **Doute** : Indique l'unité configurée. La valeur `3` semble correspondre au bar (261/100 = 2.61 bar) ou au kPa (valeur brute ex: 261 kPa). |
+| `leftFrontTirepressure` | `266` | Pression pneu avant gauche | Valeur de pression (ex: 266 kPa = 2.66 bar). |
+| `leftFrontTireStatus` | `0` | Statut pneu avant gauche | `0` = OK / Pas de problème. |
+| `rightFrontTirepressure` | `261` | Pression pneu avant droit | Valeur de pression (ex: 261 kPa = 2.61 bar). |
+| `rightFrontTireStatus` | `0` | Statut pneu avant droit | `0` = OK. |
+| `leftRearTirepressure` | `262` | Pression pneu arrière gauche | Valeur de pression (ex: 262 kPa = 2.62 bar). |
+| `leftRearTireStatus` | `0` | Statut pneu arrière gauche | `0` = OK. |
+| `rightRearTirepressure` | `252` | Pression pneu arrière droit | Valeur de pression (ex: 252 kPa = 2.52 bar). |
+| `rightRearTireStatus` | `0` | Statut pneu arrière droit | `0` = OK. |
+| `rapidTireLeak` | `-1` | Détection de fuite rapide de pneu | `-1` = Pas de fuite ou système inactif / non configuré. |
+
+---
+
+## 🛠️ 7. Systèmes de Sécurité, Aides et Châssis
+
+| Clé | Valeur exemple | Catégorie / Signification | Explication & Notes |
+| :--- | :---: | :--- | :--- |
+| `speed` | `0` | Vitesse actuelle du véhicule | Vitesse en km/h (`0` à l'arrêt). |
+| `powerGear` | `1` | Position de la boîte de vitesses (Rapport) | **Doute** : `1` correspond généralement à la position Parking (P) ou Point Mort (N). |
+| `epb` | `-1` | Frein de parking électrique (EPB) | **Doute** : `-1` indique un état indéterminé ou inactif à l'arrêt. |
+| `brakingSystem` | `0` | Système de freinage global | Statut du système de freinage. `0` = Normal / OK. |
+| `steeringSystem` | `0` | Système de direction assistée | Statut de la direction. `0` = Normal / OK. |
+| `eps` | `0` | Direction Assistée Électrique (EPS) | Statut EPS. `0` = Inactif ou Normal. |
+| `esp` | `0` | Contrôle de Trajectoire (ESP / ESC) | Statut de l'ESP. `0` = Inactif ou Normal. |
+| `abs` | `0` | Système d'Antiblocage des Roues (ABS) | Statut de l'ABS. `0` = Inactif ou Normal. |
+| `srs` | `0` | Système d'Airbags (SRS) | Statut des airbags. `0` = Normal. |
+| `svs` | `-1` | Voyant de maintenance (Service Vehicle Soon)| `-1` = Éteint / Pas de défaut détecté. |
+| `ins` | `-1` | Système d'instruments ou navigation | **Doute** : Raccourci pour "Instrument System" ou "Inertial Navigation System". `-1` = Inactif ou en veille. |
+| `ect` | `0` | Température du liquide de refroidissement | Température du liquide (ICE). `0` = Froid ou non applicable. |
+| `ectValue` | `-1` | Valeur brute température de refroidissement | `-1` = Non disponible / moteur éteint. |
+| `oilPressureSystem` | `0` | Système de pression d'huile moteur | `0` = OK ou non applicable (moteur coupé). |
+| `lightStopStatus` | `0` | Statut des feux stop / d'arrêt | `0` = Éteints. |
+| `sentryStatus` | `2` | Mode Sentinelle (Sentry Mode) | `2` = Mode sentinelle activé / armé. |
+| `repairModeSwitch` | `'0'` | Mode Réparation / Atelier | `'0'` = Désactivé (mode normal). |
+| `upgradeStatus` | `0` | Statut de mise à jour système | `0` = Normal / Pas de mise à jour en cours. |
+| `gl` | `0` | Niveau de pente ou autre paramètre | **Doute** : Peut faire référence à "Grade Level" (angle de pente), "Gear Lever" (levier de vitesse) ou capteur de luminosité globale. Indique `0`. |

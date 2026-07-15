@@ -591,4 +591,99 @@ export class BydClient {
     }
     return false;
   }
+
+  /**
+   * Interroge la localisation GPS du véhicule.
+   * Réalise le trigger puis interroge via polling le résultat jusqu'à ce que les données soient prêtes.
+   */
+  public async getVehicleGps(
+    vin: string,
+    options?: { pollAttempts?: number; pollIntervalMs?: number }
+  ): Promise<any> {
+    const pollAttempts = options?.pollAttempts ?? 10;
+    const pollIntervalMs = options?.pollIntervalMs ?? 2000;
+
+    // Phase 1 : Trigger du GPS
+    const triggerInner = this.buildInnerBase(vin);
+    const triggerRes = await this.postTokenJson(
+      "/control/getGpsInfo",
+      triggerInner
+    );
+
+    if (this.isGpsReady(triggerRes)) {
+      return triggerRes;
+    }
+
+    const requestSerial = triggerRes.requestSerial;
+    if (!requestSerial) {
+      return triggerRes;
+    }
+
+    // Phase 2 : Polling HTTP
+    for (let attempt = 1; attempt <= pollAttempts; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, pollIntervalMs));
+
+      try {
+        const pollInner = this.buildInnerBase(vin, requestSerial);
+        const pollRes = await this.postTokenJson(
+          "/control/getGpsInfoResult",
+          pollInner
+        );
+
+        if (this.isGpsReady(pollRes)) {
+          return pollRes;
+        }
+      } catch (e: any) {
+        // Ignorer les erreurs temporaires lors du polling
+      }
+    }
+
+    throw new Error(`Impossible d'obtenir des données GPS fraîches après ${pollAttempts} tentatives.`);
+  }
+
+  /**
+   * Vérifie si le payload brut contient des données GPS valides (prêtes).
+   */
+  private isGpsReady(gpsInfo: any): boolean {
+    if (!gpsInfo || typeof gpsInfo !== "object") {
+      return false;
+    }
+    const keys = Object.keys(gpsInfo);
+    if (keys.length === 0) {
+      return false;
+    }
+    if (keys.length === 1 && keys[0] === "requestSerial") {
+      return false;
+    }
+    return true;
+  }
+
+  /**
+   * Récupère l'état actuel de la climatisation (HVAC).
+   */
+  public async getVehicleHvac(vin: string): Promise<any> {
+    const inner = this.buildInnerBase(vin);
+    return this.postTokenJson("/control/getStatusNow", inner);
+  }
+
+  /**
+   * Récupère le statut de charge intelligente (Charging).
+   */
+  public async getVehicleCharging(vin: string): Promise<any> {
+    const inner = this.buildInnerBase(vin);
+    return this.postTokenJson("/control/smartCharge/homePage", inner);
+  }
+
+  /**
+   * Récupère les données de consommation d'énergie.
+   * powerType : "0" (EV), "1" (ICE), ou "2" (Hybrid)
+   */
+  public async getVehicleEnergy(vin: string, powerType: string = "0"): Promise<any> {
+    const inner = {
+      ...this.buildInnerBase(vin),
+      powerType,
+      requestType: 0,
+    };
+    return this.postTokenJson("/vehicleInfo/vehicle/getEnergyConsumption", inner);
+  }
 }

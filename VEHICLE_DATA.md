@@ -162,3 +162,167 @@ Ce document répertorie, catégorise et explique chaque clé de données retourn
 | `repairModeSwitch` | `'0'` | Mode Réparation / Atelier | `'0'` = Désactivé (mode normal). |
 | `upgradeStatus` | `0` | Statut de mise à jour système | `0` = Normal / Pas de mise à jour en cours. |
 | `gl` | `0` | Niveau de pente ou autre paramètre | **Doute** : Peut faire référence à "Grade Level" (angle de pente), "Gear Lever" (levier de vitesse) ou capteur de luminosité globale. Indique `0`. |
+
+---
+
+## 📊 8. Liste des Véhicules (`getVehicles`)
+
+Cette section répertorie les clés renvoyées par l'endpoint de récupération de la liste des véhicules `/app/account/getAllListByUserId`.
+
+### Informations Générales du Véhicule
+
+| Clé | Valeur exemple | Catégorie / Signification | Explication & Notes |
+| :--- | :---: | :--- | :--- |
+| `autoAlias` | `"La Dodo"` | Surnom du véhicule | Alias personnalisé configuré par l'utilisateur. |
+| `autoBoughtTime` | `1718928000000` | Date d'achat (Timestamp) | Date d'enregistrement de l'achat du véhicule. |
+| `autoPlate` | `"GY-749-AE"` | Plaque d'immatriculation | Numéro de la plaque d'immatriculation. |
+| `brandName` | `"BYD"` | Marque du véhicule | Nom du constructeur (`BYD`). |
+| `carType` | `0` | Type de voiture | Identifiant du type de véhicule. |
+| `defaultCar` | `1` | Véhicule principal / défaut | `1` = Véhicule sélectionné par défaut sur l'application. |
+| `energyType` | `"0"` | Motorisation / Énergie | `"0"` = Véhicule Électrique (EV) ⚡. |
+| `modelId` | `15` | ID interne du modèle | Identifiant numérique du modèle. |
+| `modelName` | `"BYD DOLPHIN"` | Nom du modèle | Modèle commercial du véhicule. |
+| `outModelType` | `"BYD DOLPHIN"` | Type commercial externe | Modèle commercial. |
+| `permissionStatus` | `2` | Statut des permissions | Niveau d'autorisation d'accès cloud. |
+| `tboxVersion` | `"3"` | Version T-Box | Version matérielle/logicielle de la T-Box. |
+| `totalMileage` | `39790` | Odomètre global (km) | Kilométrage total parcouru. |
+| `vehicleTimeZone` | `"Europe/Paris"` | Fuseau horaire du véhicule | Fuseau horaire dans lequel opère le véhicule. |
+| `vin` | `"LC0CE4CB3P0515397"` | VIN | Numéro d'identification du véhicule. |
+| `yunActiveTime` | `1720224000000` | Date d'activation cloud | Date d'activation des services connectés cloud. |
+| `cfPic` | *Objet* | Images et visuels | Contient les URLs des rendus 3D/photos du véhicule (cf. ci-dessous). |
+| `vehicleFunLearnInfo` | *Objet* | Fonctionnalités supportées | Dictionnaire de configuration des options du véhicule (cf. ci-dessous). |
+
+### 🖼️ Détail des Visuels (`cfPic`)
+
+| Clé | Valeur exemple | Description |
+| :--- | :--- | :--- |
+| `picMainUrl` | `https://.../1713367967...` | URL de l'image principale du véhicule (ex: vue extérieure par défaut). |
+| `picSetUrl` | `https://.../1713367968...` | URL du set secondaire d'images du véhicule. |
+
+### ⚙️ Fonctionnalités du Véhicule (`vehicleFunLearnInfo`)
+
+Ce dictionnaire indique les options physiques et logicielles gérées ou apprises par le véhicule (`1` = Présent, `0` = Absent, `-1` = Non applicable/Inconnu) :
+
+| Clé | Valeur exemple | Signification |
+| :--- | :---: | :--- |
+| `batteryHeating` | `0` | Option de chauffage de la batterie haute tension. |
+| `bookingCar` | `1` | Possibilité de programmer la climatisation / pré-conditionnement. |
+| `bookingCharge` | `2` | Possibilité de programmer la recharge. |
+| `gpsLearnInfo` | `1` | Présence du système de géolocalisation GPS. |
+| `nfcLearnInfo` | `1` | Présence du lecteur NFC pour clé numérique. |
+| `otaUpgrade` | `1` | Mises à jour à distance (OTA) supportées. |
+| `steeringWheelHeating` | `0` | Volant chauffant. |
+| `trunkLearnInfo` | `1` | Ouverture/fermeture du coffre électrique assistée. |
+
+## 🗺️ 9. Localisation GPS (`getVehicleGps`)
+
+Cette section répertorie les clés renvoyées par l'endpoint de localisation GPS `/control/getGpsInfo` et `/control/getGpsInfoResult`.
+
+| Clé | Valeur exemple | Catégorie / Signification | Explication & Notes |
+| :--- | :---: | :--- | :--- |
+| `res` | `2` | Code de statut du résultat | Indique le résultat de la requête (ex : `2` pour des données acquises). |
+| `gpsTimeStamp` | `1784120411` | Horodatage GPS | Date et heure de l'acquisition des coordonnées par le GPS (Timestamp UNIX). |
+| `latitude` | `43.49281` | Latitude | Coordonnée de latitude géographique. |
+| `longitude` | `6.364212` | Longitude | Coordonnée de longitude géographique. |
+| `direction` | `327.3` | Cap / Orientation (degrés) | Direction du véhicule en degrés (0 à 360). `327.3°` correspond au Nord-Ouest. |
+
+---
+
+## ❄️ 10. Climatisation / HVAC (`getVehicleHvac`)
+
+Cette section répertorie les clés renvoyées par l'endpoint de contrôle et de statut de la climatisation `/control/getStatusNow`.
+
+| Clé | Valeur exemple | Catégorie / Signification | Explication & Notes |
+| :--- | :---: | :--- | :--- |
+| `acSwitch` | `0` | Interrupteur climatisation (A/C) | `0` = Éteinte 🔴, `1` = Allumée 🟢. |
+| `airConditioningMode` | `0` | Mode de fonctionnement A/C | Mode actif de la climatisation (ex : Auto, Manuel, Éco). |
+| `cycleChoice` | `1` | Recyclage d'air | `1` = Air intérieur (recirculation) / Air extérieur. |
+| `tempInCar` | `-129` | Température intérieure (°C) | Température mesurée dans l'habitacle. `-129` est une valeur hors limites indiquant que le capteur est éteint. |
+| `tempOutCar` | `0` | Température extérieure (°C) | Température mesurée à l'extérieur du véhicule. |
+| `mainSettingTemp` | `0` | Consigne conducteur (°C) | Température de consigne de climatisation côté conducteur. |
+| `copilotSettingTemp` | `0` | Consigne passager (°C) | Température de consigne de climatisation côté passager. |
+| `vdeTempRangeMin` | `17` | Consigne minimale (°C) | Limite minimale réglable de la climatisation (ici `17°C`). |
+| `vdeTempRangeMax` | `33` | Consigne maximale (°C) | Limite maximale réglable de la climatisation (ici `33°C`). |
+| `steeringWheelHeatState` | `0` | Chauffage du volant | `0` = Désactivé. |
+| `mainSeatHeatState` | `1` | Chauffage siège conducteur | `1` = Chauffage actif (ex : Niveau 1). |
+| `copilotSeatHeatState` | `1` | Chauffage siège passager | `1` = Chauffage actif (ex : Niveau 1). |
+| `frontDefrostStatus` | `0` | Dégivrage pare-brise avant | `0` = Désactivé. |
+| `electricDefrostStatus` | `0` | Dégivrage électrique arrière | `0` = Désactivé. |
+| `refrigeratorState` | `-1` | Réfrigérateur de bord | `-1` = Non installé ou non applicable. |
+
+---
+
+## 🔌 11. Recharge intelligente (`getVehicleCharging`)
+
+Cette section répertorie les clés renvoyées par l'endpoint de gestion et programmation de la recharge `/control/smartCharge/homePage`.
+
+### Statut de Charge Principal
+
+| Clé | Valeur exemple | Catégorie / Signification | Explication & Notes |
+| :--- | :---: | :--- | :--- |
+| `soc` | `75` | Niveau de batterie (SoC) | Pourcentage de charge actuel de la batterie de traction. |
+| `connectState` | `0` | Statut du câble de charge | `0` = Débranché 🔴, `1` = Branché 🟢. |
+| `chargingState` | `15` | État logique de la recharge | Code indiquant le statut de charge. `15` = Inactif (non en cours de charge). |
+| `fullHour` | `-1` | Heures restantes avant charge complète | Temps estimé restant en heures. `-1` = Non applicable. |
+| `fullMinute` | `-1` | Minutes restantes avant charge complète | Temps estimé restant en minutes. `-1` = Non applicable. |
+| `waitStatus` | `0` | Statut d'attente | `0` = Prêt / Pas d'attente active. |
+| `smartChargeDto` | *Objet* | Programmation de charge | Paramètres programmés de la charge différée (cf. ci-dessous). |
+| `smartJourneyDto` | *Objet* | Programmation de départ | Paramètres programmés pour la pré-climatisation liée aux trajets (cf. ci-dessous). |
+
+### ⚙️ Programmation de la Recharge (`smartChargeDto`)
+
+| Clé | Valeur exemple | Description |
+| :--- | :--- | :--- |
+| `startChargeTime` | `"23:00"` | Heure planifiée de début de charge (ex : début des heures creuses à `23:00`). |
+| `endChargeTime` | `"full"` | Consigne de fin de charge (`full` pour charger à 100 %). |
+| `chargeWay` | `"e"` | Type de déclencheur de charge (ex : horaire ou prix). |
+| `status` | `"0"` | Statut de la programmation de charge (`0` = Inactif, `1` = Actif). |
+
+### 🚗 Programmation des Trajets / Pré-climatisation (`smartJourneyDto`)
+
+| Clé | Valeur exemple | Description |
+| :--- | :--- | :--- |
+| `useVehicleTime` | `"00:00"` | Heure planifiée du départ pour le pré-conditionnement de l'habitacle. |
+| `chargeWay` | `"s"` | Mode de programmation de trajet. |
+| `status` | `"0"` | Statut de la programmation de départ (`0` = Inactif). |
+
+---
+
+## ⚡ 12. Consommation d'énergie (`getVehicleEnergy`)
+
+Cette section répertorie les clés renvoyées par l'endpoint de statistiques d'énergie `/vehicleInfo/vehicle/getEnergyConsumption`.
+
+### Structure Principale
+
+| Clé | Valeur exemple | Catégorie / Signification | Explication & Notes |
+| :--- | :---: | :--- | :--- |
+| `time` | `1784120471` | Horodatage de la mesure | Timestamp UNIX de la dernière actualisation des données énergétiques. |
+| `selfGraph` | *Objet* | Historique de consommation | Tableau de données pour générer un graphique d'historique (cf. ci-dessous). |
+| `cumulativeEnergyConsumption`| *Objet* | Consommation cumulée globale | Statistiques de consommation globale depuis la mise en service (cf. ci-dessous). |
+| `nearestEnergyConsumption` | *Objet* | Consommation à court terme | Statistiques détaillées du trajet récent (cf. ci-dessous). |
+
+### 📈 Historique de Consommation (`selfGraph`)
+
+| Clé | Valeur exemple | Description |
+| :--- | :--- | :--- |
+| `energyConsumption` | `["15.9", "14.9", "14.9", "14.1", "15.7", "15.5", "15.5"]` | Liste des valeurs de consommation moyenne historiques récentes. |
+| `energyConsumptionUnit` | `"kW·h/100km"` | Unité utilisée pour les valeurs du graphique. |
+
+### 🔋 Consommation Cumulée Globale (`cumulativeEnergyConsumption`)
+
+| Clé | Valeur exemple | Description |
+| :--- | :--- | :--- |
+| `avgEvConsumption` | `"15.2"` | Consommation moyenne d'électricité cumulée sur la durée de vie du véhicule (`15.2 kWh/100km`). |
+| `avgOilConsumption` | `"--"` | Consommation moyenne de carburant cumulée (indisponible/non applicable pour un véhicule 100 % électrique). |
+| `mileageUnit` | `"km"` | Unité de distance utilisée pour l'odomètre. |
+| `totalMileage` | `"39790"` | Kilométrage total accumulé pris en compte pour le calcul de la moyenne. |
+
+### 🛣️ Consommation Récente / Court Terme (`nearestEnergyConsumption`)
+
+| Clé | Valeur exemple | Description |
+| :--- | :--- | :--- |
+| `avgEvConsumption` | `"15.5"` | Consommation électrique moyenne sur le dernier trajet (`15.5 kWh/100km`). |
+| `evConsumption` | `"7.75"` | Énergie électrique consommée au total sur ce trajet (`7.75 kWh`). |
+| `evValueUnit` | `"kW·h"` | Unité pour l'énergie totale consommée. |
+| `evUnit` | `"kW·h/100km"` | Unité pour la moyenne de consommation. |
+| `avgOilConsumption` | `"--"` | Consommation moyenne de carburant récente (non applicable). |

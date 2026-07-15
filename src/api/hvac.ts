@@ -1,9 +1,9 @@
-import { BydClient } from "../client";
+import { BydClient, VehicleHvacData } from "../client";
 
 /**
  * Récupère l'état actuel de la climatisation (HVAC).
  */
-export async function getVehicleHvac(client: BydClient, vin: string): Promise<any> {
+export async function getVehicleHvac(client: BydClient, vin: string): Promise<VehicleHvacData> {
   const inner = client.buildInnerBase(vin);
   return client.postTokenJson("/control/getStatusNow", inner);
 }

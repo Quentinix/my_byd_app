@@ -7,13 +7,8 @@ export class BydController {
 
   constructor(
     private readonly client: BydClient,
-    private readonly view: ConsoleView,
-    initialVin?: string
-  ) {
-    if (initialVin) {
-      this.vehicle = new Vehicle(initialVin, this.client);
-    }
-  }
+    private readonly view: ConsoleView
+  ) {}
 
   /**
    * Démarre le contrôleur et initie la connexion.
@@ -32,6 +27,25 @@ export class BydController {
       this.view.showInfo("🔒 Connexion au Cloud BYD en cours...");
       await this.client.login();
       this.view.showInfo("✅ Connexion réussie ! Session établie.");
+
+      // Sélectionner le véhicule par défaut
+      try {
+        this.view.showInfo("📡 Récupération du véhicule par défaut...");
+        const vehicles = await this.client.getVehicles();
+        if (vehicles && vehicles.length > 0) {
+          let defaultVehicle = vehicles.find(v => v.defaultCar === 1);
+          if (!defaultVehicle) defaultVehicle = vehicles[0];
+
+          const chosenVin = defaultVehicle.vin;
+          const modelName = defaultVehicle.modelName || defaultVehicle.model_name || "Modèle inconnu";
+          this.vehicle = new Vehicle(chosenVin, this.client);
+          this.view.showInfo(`🚗 Véhicule par défaut actif : ${this.vehicle.vin} (${modelName})`);
+        } else {
+          this.view.showInfo("⚠️ Aucun véhicule trouvé sur ce compte. Veuillez configurer ou sélectionner un VIN manuellement (Option 6).");
+        }
+      } catch (err: any) {
+        this.view.showError(`⚠️ Impossible de récupérer la liste des véhicules : ${err.message || err}`);
+      }
 
       await this.loop();
     } catch (error: any) {

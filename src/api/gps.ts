@@ -1,4 +1,4 @@
-import { BydClient } from "../client";
+import { BydClient, VehicleGpsData } from "../client";
 
 /**
  * Vérifie si le payload brut contient des données GPS valides (prêtes).
@@ -25,7 +25,7 @@ export async function getVehicleGps(
   client: BydClient,
   vin: string,
   options?: { pollAttempts?: number; pollIntervalMs?: number }
-): Promise<any> {
+): Promise<VehicleGpsData> {
   const pollAttempts = options?.pollAttempts ?? 10;
   const pollIntervalMs = options?.pollIntervalMs ?? 2000;
 

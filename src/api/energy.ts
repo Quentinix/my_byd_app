@@ -1,4 +1,4 @@
-import { BydClient } from "../client";
+import { BydClient, VehicleEnergyData } from "../client";
 
 /**
  * Récupère les données de consommation d'énergie.
@@ -8,7 +8,7 @@ export async function getVehicleEnergy(
   client: BydClient,
   vin: string,
   powerType: string = "0"
-): Promise<any> {
+): Promise<VehicleEnergyData> {
   const inner = {
     ...client.buildInnerBase(vin),
     powerType,

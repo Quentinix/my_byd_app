@@ -9,7 +9,6 @@ dotenv.config();
 async function main() {
   const username = process.env.BYD_USERNAME;
   const password = process.env.BYD_PASSWORD;
-  const vin = process.env.BYD_VIN;
   const countryCode = process.env.BYD_COUNTRY_CODE || "FR";
 
   // Validation des prérequis obligatoires
@@ -27,7 +26,7 @@ async function main() {
 
   // Instanciation de la Vue et du Contrôleur (MVC)
   const view = new ConsoleView();
-  const controller = new BydController(client, view, vin);
+  const controller = new BydController(client, view);
 
   // Démarrage du contrôleur
   await controller.start();

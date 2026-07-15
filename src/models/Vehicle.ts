@@ -1,11 +1,11 @@
-import { BydClient, VehicleRealtimeData } from "../client";
+import { BydClient, VehicleRealtimeData, VehicleGpsData, VehicleHvacData, VehicleChargingData, VehicleEnergyData } from "../client";
 
 export class Vehicle {
   public realtimeData?: VehicleRealtimeData;
-  public gpsData?: any;
-  public hvacData?: any;
-  public chargingData?: any;
-  public energyData?: any;
+  public gpsData?: VehicleGpsData;
+  public hvacData?: VehicleHvacData;
+  public chargingData?: VehicleChargingData;
+  public energyData?: VehicleEnergyData;
 
   constructor(public readonly vin: string, private readonly client: BydClient) {}
 
@@ -20,7 +20,7 @@ export class Vehicle {
   /**
    * Actualise la localisation GPS du véhicule.
    */
-  public async refreshGps(options?: { pollAttempts?: number; pollIntervalMs?: number }): Promise<any> {
+  public async refreshGps(options?: { pollAttempts?: number; pollIntervalMs?: number }): Promise<VehicleGpsData> {
     this.gpsData = await this.client.getVehicleGps(this.vin, options);
     return this.gpsData;
   }
@@ -28,7 +28,7 @@ export class Vehicle {
   /**
    * Actualise l'état de la climatisation (HVAC).
    */
-  public async refreshHvac(): Promise<any> {
+  public async refreshHvac(): Promise<VehicleHvacData> {
     this.hvacData = await this.client.getVehicleHvac(this.vin);
     return this.hvacData;
   }
@@ -36,7 +36,7 @@ export class Vehicle {
   /**
    * Actualise le statut de recharge intelligente.
    */
-  public async refreshCharging(): Promise<any> {
+  public async refreshCharging(): Promise<VehicleChargingData> {
     this.chargingData = await this.client.getVehicleCharging(this.vin);
     return this.chargingData;
   }
@@ -44,7 +44,7 @@ export class Vehicle {
   /**
    * Actualise la consommation d'énergie du véhicule.
    */
-  public async refreshEnergy(powerType: string = "0"): Promise<any> {
+  public async refreshEnergy(powerType: string = "0"): Promise<VehicleEnergyData> {
     this.energyData = await this.client.getVehicleEnergy(this.vin, powerType);
     return this.energyData;
   }

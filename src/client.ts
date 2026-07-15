@@ -177,6 +177,134 @@ export interface VehicleRealtimeData {
   [key: string]: any;
 }
 
+export interface VehicleGpsData {
+  res?: number;
+  requestSerial?: string;
+  data?: {
+    gpsTimeStamp: number;
+    latitude: number;
+    longitude: number;
+    direction: number;
+  };
+}
+
+export interface VehicleHvacData {
+  statusNow?: {
+    rapidIncreaseTempState?: number;
+    rrThirdVentilationState?: number;
+    airTempLevel?: number;
+    airConditioningMode?: number;
+    steeringWheelHeatState?: number;
+    windPosition?: number;
+    frontAirSumPattern?: number;
+    rrSeatVentilationState?: number;
+    tempOutCar?: number;
+    pm25StateOutCar?: number;
+    tempInCar?: number;
+    acSwitch?: number;
+    cycleChoice?: number;
+    whetherSupportAdjustTemp?: number;
+    copilotSettingTempNew?: number;
+    frontDefrostStatus?: number;
+    wiperHeatStatus?: number;
+    secondWind?: number;
+    refrigeratorTemp?: string;
+    rrSeatHeatState?: number;
+    electricDefrostStatus?: number;
+    mainSettingTempNew?: number;
+    copilotSeatVentilationState?: number;
+    secondWarm?: number;
+    timeChoice?: number;
+    lrThirdVentilationState?: number;
+    rrThirdHeatState?: number;
+    temp?: number;
+    mainSettingTemp?: number;
+    airConditionTempRange?: number;
+    rapidDecreaseTempState?: number;
+    vdeTempRangeMax?: number;
+    refrigeratorState?: number;
+    lrSeatVentilationState?: number;
+    lrThirdHeatState?: number;
+    mainSeatHeatState?: number;
+    refrigeratorDoorState?: number;
+    firstWind?: number;
+    lrSeatHeatState?: number;
+    copilotSettingTemp?: number;
+    firstWarm?: number;
+    pm?: number;
+    mainSeatVentilationState?: number;
+    windMode?: number;
+    copilotSeatHeatState?: number;
+    vdeTempRangeMin?: number;
+    status?: number;
+  };
+}
+
+export interface VehicleChargingData {
+  fullHour?: number;
+  soc?: number;
+  fullMinute?: number;
+  vehicleTimeZone?: string;
+  vin?: string;
+  smartJourneyDto?: {
+    useVehicleTime?: string;
+    createTime?: string;
+    vin?: string;
+    updateTime?: string;
+    id?: number;
+    chargeWay?: string;
+    endDiscountPrice?: string;
+    startDiscountPrice?: string;
+    status?: string;
+  };
+  smartChargeDto?: {
+    createTime?: string;
+    endChargeTime?: string;
+    startChargeTime?: string;
+    vin?: string;
+    updateTime?: string;
+    id?: number;
+    chargeWay?: string;
+    exeTime?: string;
+    status?: string;
+  };
+  updateTime?: number;
+  connectState?: number;
+  chargingState?: number;
+  waitStatus?: number;
+}
+
+export interface VehicleEnergyData {
+  selfGraph?: {
+    energyConsumption?: string[];
+    energyConsumptionUnit?: string;
+  };
+  cumulativeEnergyConsumption?: {
+    mileageUnit?: string;
+    evUnit?: string;
+    avgOilConsumption?: string;
+    avgEvConsumption?: string;
+    oilUnit?: string;
+    totalMileage?: string;
+  };
+  time?: number;
+  nearestEnergyConsumption?: {
+    driveDistribution?: string;
+    otherDistribution?: string;
+    evConsumption?: string;
+    electDistribution?: string;
+    avgOilConsumption?: string;
+    evValueUnit?: string;
+    airDistribution?: string;
+    avgEvConsumption?: string;
+    avgEqOilConsumption?: string;
+    oilUnit?: string;
+    evUnit?: string;
+    oilConsumption?: string;
+    oilValueUnit?: string;
+  };
+}
+
 export class Session {
   public user_id: string;
   public sign_token: string;
@@ -529,21 +657,21 @@ export class BydClient {
   public async getVehicleGps(
     vin: string,
     options?: { pollAttempts?: number; pollIntervalMs?: number }
-  ): Promise<any> {
+  ): Promise<VehicleGpsData> {
     return getVehicleGps(this, vin, options);
   }
 
   /**
    * Récupère l'état actuel de la climatisation (HVAC).
    */
-  public async getVehicleHvac(vin: string): Promise<any> {
+  public async getVehicleHvac(vin: string): Promise<VehicleHvacData> {
     return getVehicleHvac(this, vin);
   }
 
   /**
    * Récupère le statut de charge intelligente (Charging).
    */
-  public async getVehicleCharging(vin: string): Promise<any> {
+  public async getVehicleCharging(vin: string): Promise<VehicleChargingData> {
     return getVehicleCharging(this, vin);
   }
 
@@ -551,7 +679,7 @@ export class BydClient {
    * Récupère les données de consommation d'énergie.
    * powerType : "0" (EV), "1" (ICE), ou "2" (Hybrid)
    */
-  public async getVehicleEnergy(vin: string, powerType: string = "0"): Promise<any> {
+  public async getVehicleEnergy(vin: string, powerType: string = "0"): Promise<VehicleEnergyData> {
     return getVehicleEnergy(this, vin, powerType);
   }
 }

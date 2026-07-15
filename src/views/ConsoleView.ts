@@ -1,5 +1,5 @@
 import * as readline from "readline";
-import { VehicleRealtimeData } from "../client";
+import { VehicleRealtimeData, VehicleGpsData, VehicleHvacData, VehicleChargingData, VehicleEnergyData } from "../client";
 
 export class ConsoleView {
   /**
@@ -50,19 +50,10 @@ export class ConsoleView {
   }
 
   /**
-   * Formate et affiche proprement un objet JSON.
-   */
-  public printJson(title: string, data: any): void {
-    console.log(`\n=== 📊 ${title} ===`);
-    console.log(JSON.stringify(data, null, 2));
-    console.log("==================================================");
-  }
-
-  /**
    * Affiche les données de temps réel formatées ainsi qu'un résumé lisible.
    */
   public showRealtimeData(realtimeData: VehicleRealtimeData): void {
-    this.printJson("DONNÉES TEMPS RÉEL (REALTIME)", realtimeData);
+    console.log("=== 📊 DONNÉES TEMPS RÉEL (REALTIME) ===")
 
     console.log("--------------------------------------------------");
     const batteryPercent = realtimeData.elecPercent ?? realtimeData.powerBattery;
@@ -86,29 +77,34 @@ export class ConsoleView {
   /**
    * Affiche les coordonnées GPS.
    */
-  public showGpsData(gpsData: any): void {
-    this.printJson("DONNÉES GPS", gpsData);
+  public showGpsData(gpsData: VehicleGpsData): void {
+    console.log("=== 🗺️  DONNÉES GPS ===")
+    console.log(gpsData);
+
   }
 
   /**
    * Affiche l'état de la climatisation (HVAC).
    */
-  public showHvacData(hvacData: any): void {
-    this.printJson("DONNÉES CLIMATISATION (HVAC)", hvacData);
+  public showHvacData(hvacData: VehicleHvacData): void {
+    console.log("=== ❄️  DONNÉES CLIMATISATION (HVAC) ===")
+    console.log(hvacData);
   }
 
   /**
    * Affiche le statut de recharge intelligente.
    */
-  public showChargingData(chargingData: any): void {
-    this.printJson("DONNÉES RECHARGE (CHARGING)", chargingData);
+  public showChargingData(chargingData: VehicleChargingData): void {
+    console.log("=== 🔌 DONNÉES RECHARGE (CHARGING) ===")
+    console.log(chargingData);
   }
 
   /**
    * Affiche les données de consommation d'énergie.
    */
-  public showEnergyData(energyData: any): void {
-    this.printJson("DONNÉES CONSOMMATION ÉNERGIE (ENERGY)", energyData);
+  public showEnergyData(energyData: VehicleEnergyData): void {
+    console.log("=== ⚡ DONNÉES CONSOMMATION ÉNERGIE (ENERGY) ===")
+    console.log(energyData);
   }
 
   /**

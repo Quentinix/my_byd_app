@@ -25,7 +25,7 @@ export function formatEnergyData(energyData: VehicleEnergyData): void {
 
   const nearest = energyData.nearestEnergyConsumption;
   if (nearest) {
-    console.log("\n🛣️  2. DERNIER TRAJET / COURT TERME :");
+    console.log("\n🛣️  2. 50 DERNIERS KM :");
     if (nearest.evConsumption && nearest.evConsumption !== "--") {
       console.log(`   ├─ Énergie Consommée  : ${nearest.evConsumption} ${nearest.evValueUnit ?? "kWh"}`);
     }
@@ -58,15 +58,20 @@ export function formatEnergyData(energyData: VehicleEnergyData): void {
     console.log("\n📊 3. HISTORIQUE DE CONSOMMATION RÉCENTE :");
     const unit = selfGraph.energyConsumptionUnit ?? "kWh/100km";
     
+    const totalDays = selfGraph.energyConsumption.length;
     selfGraph.energyConsumption.forEach((valStr, idx) => {
       const val = parseFloat(valStr);
+      const dayOffset = totalDays - 1 - idx;
+      const dayLabel = dayOffset === 0 ? "Aujourd'hui" : `Jour J-${dayOffset}`;
+      const label = dayLabel.padEnd(11, ' ');
+      
       if (!isNaN(val)) {
         // Création d'une barre horizontale simple
         const barLength = Math.round(val);
         const bar = "█".repeat(barLength);
-        console.log(`   ├─ Trajet ${idx + 1} : ${valStr.padStart(5)} ${unit} [${bar.padEnd(20, ' ')}]`);
+        console.log(`   ├─ ${label} : ${valStr.padStart(5)} ${unit} [${bar.padEnd(20, ' ')}]`);
       } else {
-        console.log(`   ├─ Trajet ${idx + 1} : ${valStr} ${unit}`);
+        console.log(`   ├─ ${label} : ${valStr} ${unit}`);
       }
     });
     console.log(`   └─ Unité de mesure    : ${unit}`);

@@ -1,8 +1,6 @@
 # Mon App BYD - Client API TypeScript
 
-Ce projet est un client autonome écrit en **TypeScript** et s'exécutant sous **Node.js**. Il permet d'interagir directement avec l'API Cloud de **BYD (Dilink)** afin de récupérer des informations en temps réel sur l'état d'un véhicule BYD (télémétrie, état de charge de la batterie, kilométrage).
-
-Il est basé sur les spécifications de communication de l'API BYD (Overseas / Europe) et utilise l'algorithme de chiffrement et d'obfuscation propriétaire de BYD (codec **Bangcle**).
+Ce projet est un client autonome écrit en **TypeScript** et s'exécutant sous **Node.js**. Il permet d'interagir directement avec l'API Cloud de **BYD (Dilink)** afin de récupérer des informations en temps réel sur l'état d'un véhicule BYD (télémétrie, état de charge de la batterie, climatisation, localisation GPS, historique de consommation, etc.).
 
 ---
 
@@ -10,8 +8,7 @@ Il est basé sur les spécifications de communication de l'API BYD (Overseas / E
 
 - **Node.js** (version 20 ou supérieure recommandée, testé sous v22.17.0)
 - **npm** (inclus avec Node.js)
-- Un compte **BYD** valide (adresse e-mail ou numéro de téléphone et mot de passe)
-- Le **VIN** (Numéro d'identification du véhicule) associé à votre compte.
+- Un compte **BYD** valide (adresse e-mail ou numéro de téléphone et mot de passe).
 
 ---
 
@@ -26,7 +23,7 @@ Il est basé sur les spécifications de communication de l'API BYD (Overseas / E
 
 ## Configuration
 
-L'application utilise un fichier de configuration `.env` à la racine pour stocker de façon sécurisée vos identifiants.
+L'application utilise un fichier de configuration `.env` à la racine pour stocker vos identifiants.
 
 1. Copiez le fichier d'exemple fourni :
    ```bash
@@ -35,27 +32,32 @@ L'application utilise un fichier de configuration `.env` à la racine pour stock
 2. Modifiez le fichier `.env` nouvellement créé et renseignez les variables obligatoires :
    - `BYD_USERNAME` : L'identifiant (adresse e-mail ou téléphone) de votre compte BYD.
    - `BYD_PASSWORD` : Le mot de passe de votre compte BYD.
-   - `BYD_VIN` : Le numéro de VIN de votre véhicule (17 caractères).
    - `BYD_COUNTRY_CODE` : Code pays du compte (par défaut `FR`).
-
-> [!IMPORTANT]
-> Le fichier binaire `assets/bangcle_tables.bin` est indispensable au fonctionnement cryptographique de l'application. Assurez-vous qu'il est bien présent dans le répertoire `assets/`.
 
 ---
 
 ## Exécution
 
-Pour exécuter le script de démonstration en temps réel :
+Pour exécuter le client interactif :
 
 ```bash
 npm start
 ```
 
 Le script va effectuer les actions suivantes :
-1. Se connecter et établir une session sécurisée avec le Cloud BYD.
-2. Déclencher une demande de réveil et d'interrogation en temps réel du véhicule (`RealTimeRequest`).
-3. Effectuer des requêtes successives de vérification (polling) jusqu'à ce que les données fraîches soient disponibles.
-4. Afficher dans la console les indicateurs du véhicule : niveau de batterie (SoC) avec une jauge graphique, autonomie restante estimée, kilométrage total et statut de connexion.
+1. Afficher un avertissement de sécurité concernant la connexion (qui déconnectera temporairement l'application mobile officielle).
+2. Se connecter et établir une session avec le Cloud BYD.
+3. Récupérer et définir automatiquement le véhicule par défaut configuré sur le compte.
+4. Lancer une boucle de menu interactif permettant d'effectuer différentes requêtes sur le véhicule choisi.
+
+### Options du Menu Interactif
+
+- **Données temps réel** : Réveille le véhicule et interroge ses statuts en temps réel (jauge de charge de la batterie (SoC), autonomie restante, kilométrage, portes/fenêtres, pression des pneus...).
+- **Localisation** : Récupère les coordonnées GPS actuelles du véhicule.
+- **Climatisation / HVAC** : Interroge le statut de la climatisation (température, marche/arrêt).
+- **Recharge intelligente** : Récupère les informations sur la charge en cours (puissance, courant, temps restant).
+- **Consommation énergie** : Affiche les statistiques de consommation d'énergie selon le type de motorisation (EV, thermique ou hybride).
+- **Sélectionner / Changer de VIN actif** : Affiche la liste des véhicules associés au compte et permet d'en choisir un autre de façon interactive.
 
 ---
 
@@ -63,11 +65,12 @@ Le script va effectuer les actions suivantes :
 
 L'application est structurée de la manière suivante :
 
-- **`src/index.ts`** : Point d'entrée de l'application. Valide les paramètres et orchestre la connexion et l'affichage des informations.
-- **`src/client.ts`** : Contient la classe `BydClient` qui implémente les méthodes d'authentification (`login`), de session (`ensureSession`), d'envoi de requêtes chiffrées (`postTokenJson`, `postSecure`) et de récupération des données (`getVehicles`, `getVehicleRealtime`).
-- **`src/crypto/`** : Contient les mécanismes de bas niveau nécessaires pour communiquer avec l'API de BYD :
-  - **`aes.ts`** : Chiffrement/déchiffrement de base en AES-128-CBC.
-  - **`bangcle.ts`** : Implémentation du codec propriétaire Bangcle pour décoder et encoder l'enveloppe extérieure des requêtes à l'aide du fichier binaire de tables de substitution.
-  - **`hashing.ts`** : Fonctions utilitaires (MD5 pour la dérivation de clé, SHA-1 mixte pour la signature, réorganisation de MD5 pour le checkcode).
-  - **`signing.ts`** : Tri et formatage des paramètres pour la génération de la signature.
-- **`assets/`** : Dossier contenant le fichier binaire `bangcle_tables.bin` nécessaire aux calculs cryptographiques.
+- **`src/index.ts`** : Point d'entrée de l'application. Initialise les variables d'environnement, puis instancie le client, la vue console et le contrôleur.
+- **`src/client.ts`** : Contient la classe `BydClient` qui implémente les mécanismes d'authentification et de communication sécurisée avec l'API Cloud de BYD.
+- **`src/controllers/BydController.ts`** : Contrôleur principal. Gère la boucle d'interaction avec l'utilisateur et l'orchestration des commandes.
+- **`src/models/Vehicle.ts`** : Modèle représentant le véhicule actif et pilotant les requêtes vers l'API.
+- **`src/views/`** :
+  - **`ConsoleView.ts`** : Gère l'affichage du menu interactif et les interactions console.
+  - **`formatters/`** : Formatteurs pour embellir et structurer les sorties dans le terminal (GPS, temps réel, HVAC, recharge, énergie).
+- **`src/api/`** : Requêtes HTTP spécifiques par domaine (climatisation, consommation, localisation GPS, recharge, temps réel, véhicules).
+- **`src/interfaces/`** : Déclarations de types et structures de données TypeScript.

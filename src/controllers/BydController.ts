@@ -37,11 +37,11 @@ export class BydController {
           if (!defaultVehicle) defaultVehicle = vehicles[0];
 
           const chosenVin = defaultVehicle.vin;
-          const modelName = defaultVehicle.modelName || defaultVehicle.model_name || "Modèle inconnu";
+          const modelName = defaultVehicle.modelName || "Modèle inconnu";
           this.vehicle = new Vehicle(chosenVin, this.client);
           this.view.showInfo(`🚗 Véhicule par défaut actif : ${this.vehicle.vin} (${modelName})`);
         } else {
-          this.view.showInfo("⚠️ Aucun véhicule trouvé sur ce compte. Veuillez configurer ou sélectionner un VIN manuellement (Option 6).");
+          this.view.showInfo("⚠️ Aucun véhicule trouvé sur ce compte. Veuillez sélectionner un VIN (Option 6).");
         }
       } catch (err: any) {
         this.view.showError(`⚠️ Impossible de récupérer la liste des véhicules : ${err.message || err}`);
@@ -78,7 +78,7 @@ export class BydController {
 
       if (["1", "2", "3", "4", "5"].includes(option)) {
         if (!this.vehicle) {
-          this.view.showError("❌ Erreur : Aucun VIN actif n'est défini. Veuillez d'abord sélectionner ou définir un VIN actif (Option 6).");
+          this.view.showError("❌ Erreur : Aucun VIN actif n'est défini. Veuillez d'abord sélectionner un VIN actif (Option 6).");
           continue;
         }
 
@@ -139,25 +139,17 @@ export class BydController {
         this.view.showVehiclesList(vehicles);
         
         const selection = await this.view.askQuestion(
-          `👉 Choisissez un véhicule (1-${vehicles.length}), 'M' pour saisir manuellement, ou 'A' pour annuler : `
+          `👉 Choisissez un véhicule (1-${vehicles.length}), ou 'A' pour annuler : `
         );
         const selTrim = selection.trim().toLowerCase();
         
         if (selTrim === "a") {
           this.view.showInfo("ℹ️ Changement de VIN annulé.");
-        } else if (selTrim === "m") {
-          const newVin = await this.view.askQuestion("Entrez le VIN manuellement : ");
-          if (newVin.trim()) {
-            this.vehicle = new Vehicle(newVin.trim(), this.client);
-            this.view.showInfo(`✅ VIN actif mis à jour (saisie manuelle) : ${this.vehicle.vin}`);
-          } else {
-            this.view.showInfo("ℹ️ VIN inchangé.");
-          }
         } else {
           const num = parseInt(selTrim, 10);
           if (num >= 1 && num <= vehicles.length) {
             const chosenVin = vehicles[num - 1].vin;
-            const modelName = vehicles[num - 1].modelName || vehicles[num - 1].model_name || "Modèle inconnu";
+            const modelName = vehicles[num - 1].modelName || "Modèle inconnu";
             this.vehicle = new Vehicle(chosenVin, this.client);
             this.view.showInfo(`✅ VIN actif défini sur : ${this.vehicle.vin} (${modelName})`);
           } else {
@@ -165,20 +157,10 @@ export class BydController {
           }
         }
       } else {
-        this.view.showInfo("ℹ️ Aucun véhicule trouvé sur ce compte. Veuillez entrer un VIN manuellement.");
-        const newVin = await this.view.askQuestion("Entrez le VIN : ");
-        if (newVin.trim()) {
-          this.vehicle = new Vehicle(newVin.trim(), this.client);
-          this.view.showInfo(`✅ VIN actif mis à jour : ${this.vehicle.vin}`);
-        }
+        this.view.showInfo("ℹ️ Aucun véhicule trouvé sur ce compte.");
       }
     } catch (err: any) {
       this.view.showError(`❌ Erreur lors de la récupération des véhicules : ${err.message || err}`);
-      const newVin = await this.view.askQuestion("Entrez le VIN manuellement en guise de secours : ");
-      if (newVin.trim()) {
-        this.vehicle = new Vehicle(newVin.trim(), this.client);
-        this.view.showInfo(`✅ VIN actif mis à jour : ${this.vehicle.vin}`);
-      }
     }
   }
 }

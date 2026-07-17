@@ -1,4 +1,5 @@
-import { BydClient, VehicleHvacData } from "../client";
+import { BydClient } from "../client";
+import { VehicleHvacData } from "../interfaces";
 
 /**
  * Récupère l'état actuel de la climatisation (HVAC).

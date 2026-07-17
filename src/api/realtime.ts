@@ -1,4 +1,5 @@
-import { BydClient, VehicleRealtimeData } from "../client";
+import { BydClient } from "../client";
+import { VehicleRealtimeData } from "../interfaces";
 
 /**
  * Détermine si le payload brut contient des données réelles et utilisables.
@@ -7,8 +8,8 @@ function isReadyRaw(vehicleInfo: Partial<VehicleRealtimeData>): boolean {
   if (!vehicleInfo || typeof vehicleInfo !== "object") {
     return false;
   }
-  // Si hors ligne
-  if (vehicleInfo.onlineState === 0) {
+  // Si hors ligne (2 = Hors ligne dans VEHICLE_DATA.md)
+  if (vehicleInfo.onlineState === 2) {
     return false;
   }
   // Si au moins un pneu a une pression positive

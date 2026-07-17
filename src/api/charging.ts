@@ -1,4 +1,5 @@
-import { BydClient, VehicleChargingData } from "../client";
+import { BydClient } from "../client";
+import { VehicleChargingData } from "../interfaces";
 
 /**
  * Récupère le statut de charge intelligente (Charging).

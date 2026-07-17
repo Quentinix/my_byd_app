@@ -1,4 +1,11 @@
-import { BydClient, VehicleRealtimeData, VehicleGpsData, VehicleHvacData, VehicleChargingData, VehicleEnergyData } from "../client";
+import { BydClient } from "../client";
+import {
+  VehicleRealtimeData,
+  VehicleGpsData,
+  VehicleHvacData,
+  VehicleChargingData,
+  VehicleEnergyData
+} from "../interfaces";
 
 export class Vehicle {
   public realtimeData?: VehicleRealtimeData;

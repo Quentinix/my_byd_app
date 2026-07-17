@@ -1,16 +1,6 @@
 import * as fs from "fs";
 import * as path from "path";
-
-export interface BangcleTables {
-  inv_round: Buffer;   // 0x28000 bytes
-  inv_xor: Buffer;     // 0x3C000 bytes
-  inv_first: Buffer;   // 0x1000 bytes
-  round: Buffer;       // 0x28000 bytes
-  xor: Buffer;         // 0x3C000 bytes
-  final: Buffer;       // 0x1000 bytes
-  perm_decrypt: Buffer;// 8 bytes
-  perm_encrypt: Buffer;// 8 bytes
-}
+import { BangcleTables } from "../interfaces";
 
 const TABLE_SPECS = [
   { name: "inv_round", length: 0x28000 },

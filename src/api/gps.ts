@@ -1,4 +1,5 @@
-import { BydClient, VehicleGpsData } from "../client";
+import { BydClient } from "../client";
+import { VehicleGpsData } from "../interfaces";
 
 /**
  * Vérifie si le payload brut contient des données GPS valides (prêtes).

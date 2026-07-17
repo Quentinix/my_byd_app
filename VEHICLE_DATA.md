@@ -8,9 +8,9 @@ Ce document répertorie, catégorise et explique chaque clé de données retourn
 
 | Clé | Valeur exemple | Catégorie / Signification | Explication & Notes |
 | :--- | :---: | :--- | :--- |
-| `vehicleState` | `2` | État global du véhicule | Probablement un code d'état. `2` correspond généralement à "Garé et Verrouillé" (Parked/Locked). |
-| `onlineState` | `1` | Statut de connexion | `1` = En ligne 🟢, `0` = Hors ligne 🔴. |
-| `pwr` | `2` | État de démarrage (Power State) | Indique l'état du contact (ex: `2` pour éteint/verrouillé, d'autres valeurs pour ACC ou Démarré). |
+| `vehicleState` | `2` | État d'alimentation du système / T-Box | `2` = Sous tension (ON) 🟢, `0` = Éteint/Hors tension (OFF) ⚪, `-1` = Inconnu. (Ne garantit pas que le véhicule soit allumé/démarré). |
+| `onlineState` | `1` | Statut de connexion | `1` = En ligne 🟢, `2` = Hors ligne 🔴, `-1` = Inconnu. |
+| `pwr` | `2` | Statut d'alimentation (Power Mode) | État du bouton Start/Contact. `0` = Éteint (OFF) 💤, `1` = Accessoires (ACC) 🟡, `2` = Contact mis (ON) 🟢, `3` = Démarré/READY. |
 | `waitStatus` | `0` | Statut d'attente (Wait Status) | `0` = Prêt ou pas d'attente active. |
 | `okLight` | `0` | Témoin "READY" (OK) | Indique si le témoin "OK" du tableau de bord est allumé (prêt à rouler). `0` = Éteint. |
 | `powerSystem` | `0` | Système de puissance haute tension | Statut du système haute tension. `0` = Inactif ou Normal. |
@@ -25,11 +25,11 @@ Ce document répertorie, catégorise et explique chaque clé de données retourn
 | Clé | Valeur exemple | Catégorie / Signification | Explication & Notes |
 | :--- | :---: | :--- | :--- |
 | `elecPercent` | `75` | Niveau de batterie (SoC) | Pourcentage restant de la batterie de traction (75 %). |
-| `powerBattery` | `0` | État de puissance de la batterie | **Doute** : Peut indiquer la puissance instantanée de la batterie (0 kW) ou son état de santé. À 0 lorsque le véhicule est à l'arrêt. |
-| `powerBatteryConnection` | `-1` | Connexion de la batterie HT | **Doute** : `-1` indique probablement un état non connecté ou inconnu (relais haute tension ouverts car le véhicule est éteint). |
+| `powerBattery` | `0` | Niveau de batterie secondaire (SoC de diagnostic) | Pourcentage de charge de la batterie de traction alternatif (en %). |
+| `powerBatteryConnection` | `-1` | Connexion de la batterie HT | `-1` = Télémétrie obsolète ou véhicule endormi (stale/asleep), les valeurs `>= 0` indiquent l'état normal de connexion. |
 | `batteryHeatState` | `0` | Chauffage de la batterie | État du réchauffeur de batterie. `0` = Éteint. |
-| `chargeState` | `-1` | État physique de charge | `-1` = Non branché ou indéterminé. |
-| `chargingState` | `-1` | État logique de la charge | `-1` = Inactif (non en cours de charge). |
+| `chargeState` | `-1` | État physique de la charge | `-1` = Inconnu, `0` = Débranché, `1` = En cours de charge, `15` = Branché / Connecté. |
+| `chargingState` | `-1` | État logique de la charge | Même échelle (`ChargingState` dans `pybyd`) : `-1` = Inconnu, `0` = Non en cours de charge, `1` = En cours de charge, `15` = Connecté / Branché. |
 | `chargingSystem` | `0` | Système de charge | Statut du système de charge. `0` = Normal / Inactif. |
 | `chargeHeatState` | `0` | Chauffage durant la charge | Indique si le réchauffeur de batterie est actif pendant une recharge. `0` = Éteint. |
 | `remainingHours` | `-1` | Heures de charge restantes | `-1` = Non applicable (le véhicule ne charge pas). |
@@ -61,9 +61,9 @@ Ce document répertorie, catégorise et explique chaque clé de données retourn
 | `energyConsumption` | `'--'` | Consommation d'énergie instantanée | Indisponible (`--`) car le véhicule est à l'arrêt. |
 | `totalConsumption` | `'--升/百公里'` | Consommation moyenne globale | Indisponible (`--`). L'unité est en chinois "升/百公里" (Litres/100km). |
 | `totalConsumptionEn` | `'--L/100km'` | Consommation moyenne (anglais) | Version anglaise de la consommation moyenne. Indisponible (`--L/100km`). |
-| `nearestEnergyConsumption` | `'--'` | Consommation récente (court terme) | Indisponible (`--`) à l'arrêt. |
+| `nearestEnergyConsumption` | *Objet* | Consommation récente (court terme) | En réalité un **Objet** structuré (voir section 12). Indisponible (ex: `'--'`) dans la télémétrie temps réel si le véhicule est à l'arrêt. |
 | `nearestEnergyConsumptionUnit` | `'--'` | Unité de la consommation récente | Indisponible (`--`). |
-| `recent50kmEnergy` | `'--'` | Consommation sur les derniers 50 km | Indisponible (`--`). |
+| `recent50KmEnergy` | `'--'` | Consommation sur les derniers 50 km | Indisponible (`--`). |
 
 ---
 
@@ -71,28 +71,28 @@ Ce document répertorie, catégorise et explique chaque clé de données retourn
 
 | Clé | Valeur exemple | Catégorie / Signification | Explication & Notes |
 | :--- | :---: | :--- | :--- |
-| `leftFrontDoor` | `0` | Porte avant gauche ouverte/fermée | `0` = Fermée, `1` = Ouverte. |
-| `leftFrontDoorLock` | `2` | Serrure porte avant gauche | `2` = Verrouillée, `1` = Déverrouillée. |
-| `rightFrontDoor` | `0` | Porte avant droite ouverte/fermée | `0` = Fermée, `1` = Ouverte. |
-| `rightFrontDoorLock` | `2` | Serrure porte avant droite | `2` = Verrouillée. |
-| `leftRearDoor` | `0` | Porte arrière gauche ouverte/fermée | `0` = Fermée. |
-| `leftRearDoorLock` | `2` | Serrure porte arrière gauche | `2` = Verrouillée. |
-| `rightRearDoor` | `0` | Porte arrière droite ouverte/fermée | `0` = Fermée. |
-| `rightRearDoorLock` | `2` | Serrure porte arrière droite | `2` = Verrouillée. |
-| `forehold` | `0` | Capot avant (Frunk / Bonnet) | `0` = Fermé, `1` = Ouvert. |
-| `trunkLid` | `0` | Hayon arrière (Coffre) | `0` = Fermé, `1` = Ouvert. |
-| `trunkLidLower` | `-1` | Partie inférieure du hayon | **Doute** : `-1` indique probablement l'absence de hayon en deux parties ou statut inconnu. |
-| `slidingDoor` | `0` | Portière latérale coulissante | `0` = Fermée ou non présente. |
-| `slidingDoorLock` | `2` | Serrure de portière coulissante | `2` = Verrouillée ou non applicable. |
-| `leftFrontWindow` | `1` | Statut vitre avant gauche | `1` = Fermée, `0` = Ouverte / Entrouverte. |
-| `leftFrontWindowPct` | `0` | Pourcentage d'ouverture vitre AV G | `0` = Fermée à 100%. |
-| `rightFrontWindow` | `1` | Statut vitre avant droite | `1` = Fermée. |
+| `leftFrontDoor` | `0` | Porte avant gauche ouverte/fermée | `0` = Fermée, `1` = Ouverte, `-1` = Inconnu. |
+| `leftFrontDoorLock` | `2` | Serrure porte avant gauche | `2` = Verrouillée, `1` = Déverrouillée, `0` = Indisponible, `-1` = Inconnu. |
+| `rightFrontDoor` | `0` | Porte avant droite ouverte/fermée | `0` = Fermée, `1` = Ouverte, `-1` = Inconnu. |
+| `rightFrontDoorLock` | `2` | Serrure porte avant droite | `2` = Verrouillée, `1` = Déverrouillée, `0` = Indisponible, `-1` = Inconnu. |
+| `leftRearDoor` | `0` | Porte arrière gauche ouverte/fermée | `0` = Fermée, `1` = Ouverte, `-1` = Inconnu. |
+| `leftRearDoorLock` | `2` | Serrure porte arrière gauche | `2` = Verrouillée, `1` = Déverrouillée, `0` = Indisponible, `-1` = Inconnu. |
+| `rightRearDoor` | `0` | Porte arrière droite ouverte/fermée | `0` = Fermée, `1` = Ouverte, `-1` = Inconnu. |
+| `rightRearDoorLock` | `2` | Serrure porte arrière droite | `2` = Verrouillée, `1` = Déverrouillée, `0` = Indisponible, `-1` = Inconnu. |
+| `forehold` | `0` | Capot avant (Frunk / Bonnet) | `0` = Fermé, `1` = Ouvert, `-1` = Inconnu. |
+| `trunkLid` | `0` | Hayon arrière (Coffre) | `0` = Fermé, `1` = Ouvert, `-1` = Inconnu. |
+| `trunkLidLower` | `-1` | Partie inférieure du hayon | Non exposé / non supporté par `pybyd` (valeur brute `-1`). |
+| `slidingDoor` | `0` | Portière latérale coulissante | `0` = Fermée, `1` = Ouverte, `-1` = Inconnu. |
+| `slidingDoorLock` | `2` | Serrure de portière coulissante | `2` = Verrouillée, `1` = Déverrouillée, `0` = Indisponible, `-1` = Inconnu. |
+| `leftFrontWindow` | `1` | Statut vitre avant gauche | `1` = Fermée, `2` = Ouverte, `-1` = Inconnu. |
+| `leftFrontWindowPct` | `0` | Pourcentage d'ouverture vitre AV G | `0` = Fermée à 100% (ou pourcentage d'ouverture). |
+| `rightFrontWindow` | `1` | Statut vitre avant droite | `1` = Fermée, `2` = Ouverte, `-1` = Inconnu. |
 | `rightFrontWindowPct` | `0` | Pourcentage d'ouverture vitre AV D | `0` = Fermée. |
-| `leftRearWindow` | `1` | Statut vitre arrière gauche | `1` = Fermée. |
+| `leftRearWindow` | `1` | Statut vitre arrière gauche | `1` = Fermée, `2` = Ouverte, `-1` = Inconnu. |
 | `leftRearWindowPct` | `0` | Pourcentage d'ouverture vitre AR G | `0` = Fermée. |
-| `rightRearWindow` | `1` | Statut vitre arrière droite | `1` = Fermée. |
+| `rightRearWindow` | `1` | Statut vitre arrière droite | `1` = Fermée, `2` = Ouverte, `-1` = Inconnu. |
 | `rightRearWindowPct` | `0` | Pourcentage d'ouverture vitre AR D | `0` = Fermée. |
-| `skylight` | `0` | Toit ouvrant / Velum | `0` = Fermé. |
+| `skylight` | `0` | Toit ouvrant / Velum | `1` = Fermé, `2` = Ouvert, `-1` = Inconnu (la valeur brute `0` indique un statut indisponible). |
 
 ---
 
@@ -100,23 +100,23 @@ Ce document répertorie, catégorise et explique chaque clé de données retourn
 
 | Clé | Valeur exemple | Catégorie / Signification | Explication & Notes |
 | :--- | :---: | :--- | :--- |
-| `airRunState` | `0` | État de fonctionnement de la clim | `0` = Éteinte. |
-| `tempInCar` | `-129` | Température intérieure de l'habitacle | **Doute** : La valeur `-129` est une valeur par défaut hors limites (probablement un code d'erreur / valeur brute indiquant que le capteur est éteint avec la climatisation). |
-| `mainSettingTemp` | `0` | Température de consigne conducteur | `0` = Climatisation coupée ou température réglée sur Low. |
-| `mainSettingTempNew` | `0` | Température de consigne (nouveau format)| `0` = Climatisation coupée. |
-| `steeringWheelHeatState` | `0` | Chauffage du volant | `0` = Désactivé. |
-| `mainSeatHeatState` | `1` | Chauffage du siège conducteur | `1` = Niveau de chauffage actif (ex : Niveau 1). |
-| `mainSeatVentilationState` | `0` | Ventilation du siège conducteur | `0` = Désactivé. |
-| `copilotSeatHeatState` | `1` | Chauffage du siège passager | `1` = Niveau de chauffage actif (ex : Niveau 1). |
-| `copilotSeatVentilationState` | `0` | Ventilation du siège passager | `0` = Désactivé. |
-| `lrSeatHeatState` | `0` | Chauffage siège arrière gauche | `0` = Désactivé. |
-| `lrSeatVentilationState` | `0` | Ventilation siège arrière gauche | `0` = Désactivé. |
-| `rrSeatHeatState` | `0` | Chauffage siège arrière droit | `0` = Désactivé. |
-| `rrSeatVentilationState` | `0` | Ventilation siège arrière droit | `0` = Désactivé. |
-| `lrThirdHeatState` | `0` | Chauffage 3e rangée gauche | `0` = Désactivé ou absent. |
-| `lrThirdVentilationState` | `0` | Ventilation 3e rangée gauche | `0` = Désactivé ou absent. |
-| `rrThirdHeatState` | `0` | Chauffage 3e rangée droite | `0` = Désactivé ou absent. |
-| `rrThirdVentilationState` | `0` | Ventilation 3e rangée droite | `0` = Désactivé ou absent. |
+| `airRunState` | `0` | Recirculation / Circulation de l'air | `0` = Indisponible / Inactif, `1` = Air extérieur (EXTERNAL), `2` = Recirculation / Air intérieur (INTERNAL), `-1` = Inconnu. |
+| `tempInCar` | `-129` | Température intérieure de l'habitacle | Température de l'habitacle. La valeur `-129` est la valeur par défaut brute indiquant que le capteur est éteint (clim inactive). |
+| `mainSettingTemp` | `0` | Température de consigne conducteur | Température de consigne en °C (`0` si clim inactive). |
+| `mainSettingTempNew` | `0` | Température de consigne (nouveau format)| Température de consigne en °C (`0` si clim inactive). |
+| `steeringWheelHeatState` | `0` | Chauffage du volant | `-1` = Allumé (ON), `1` = Éteint (OFF). La valeur `0` n'est pas standard et correspond à OFF. |
+| `mainSeatHeatState` | `1` | Chauffage du siège conducteur | `-1` = Inconnu, `0` = Pas de données, `1` = Éteint (OFF), `2` = Faible (LOW), `3` = Fort (HIGH). |
+| `mainSeatVentilationState` | `0` | Ventilation du siège conducteur | Même échelle (`SeatHeatVentState`) : `-1` = Inconnu, `0` = Pas de données, `1` = Éteint, `2` = Faible, `3` = Fort. |
+| `copilotSeatHeatState` | `1` | Chauffage du siège passager | Même échelle (`SeatHeatVentState`) : `-1` = Inconnu, `0` = Pas de données, `1` = Éteint, `2` = Faible, `3` = Fort. |
+| `copilotSeatVentilationState` | `0` | Ventilation du siège passager | Même échelle : `-1` = Inconnu, `0` = Pas de données, `1` = Éteint, `2` = Faible, `3` = Fort. |
+| `lrSeatHeatState` | `0` | Chauffage siège arrière gauche | Même échelle : `-1` = Inconnu, `0` = Pas de données, `1` = Éteint, `2` = Faible, `3` = Fort. |
+| `lrSeatVentilationState` | `0` | Ventilation siège arrière gauche | Même échelle : `-1` = Inconnu, `0` = Pas de données, `1` = Éteint, `2` = Faible, `3` = Fort. |
+| `rrSeatHeatState` | `0` | Chauffage siège arrière droit | Même échelle : `-1` = Inconnu, `0` = Pas de données, `1` = Éteint, `2` = Faible, `3` = Fort. |
+| `rrSeatVentilationState` | `0` | Ventilation siège arrière droit | Même échelle : `-1` = Inconnu, `0` = Pas de données, `1` = Éteint, `2` = Faible, `3` = Fort. |
+| `lrThirdHeatState` | `0` | Chauffage 3e rangée gauche | Même échelle : `-1` = Inconnu, `0` = Pas de données, `1` = Éteint, `2` = Faible, `3` = Fort. |
+| `lrThirdVentilationState` | `0` | Ventilation 3e rangée gauche | Même échelle : `-1` = Inconnu, `0` = Pas de données, `1` = Éteint, `2` = Faible, `3` = Fort. |
+| `rrThirdHeatState` | `0` | Chauffage 3e rangée droite | Même échelle : `-1` = Inconnu, `0` = Pas de données, `1` = Éteint, `2` = Faible, `3` = Fort. |
+| `rrThirdVentilationState` | `0` | Ventilation 3e rangée droite | Même échelle : `-1` = Inconnu, `0` = Pas de données, `1` = Éteint, `2` = Faible, `3` = Fort. |
 | `standByCarList` | `[...]` | Liste des démarrages de confort programmés | Tableau contenant les horaires et paramètres de pré-climatisation programmés. |
 
 ---
@@ -125,17 +125,17 @@ Ce document répertorie, catégorise et explique chaque clé de données retourn
 
 | Clé | Valeur exemple | Catégorie / Signification | Explication & Notes |
 | :--- | :---: | :--- | :--- |
-| `tirepressureSystem` | `0` | Système TPMS global | Statut du TPMS. `0` = OK / Pas d'anomalie. |
-| `tirePressUnit` | `3` | Unité de pression | **Doute** : Indique l'unité configurée. La valeur `3` semble correspondre au bar (261/100 = 2.61 bar) ou au kPa (valeur brute ex: 261 kPa). |
-| `leftFrontTirepressure` | `266` | Pression pneu avant gauche | Valeur de pression (ex: 266 kPa = 2.66 bar). |
-| `leftFrontTireStatus` | `0` | Statut pneu avant gauche | `0` = OK / Pas de problème. |
-| `rightFrontTirepressure` | `261` | Pression pneu avant droit | Valeur de pression (ex: 261 kPa = 2.61 bar). |
-| `rightFrontTireStatus` | `0` | Statut pneu avant droit | `0` = OK. |
-| `leftRearTirepressure` | `262` | Pression pneu arrière gauche | Valeur de pression (ex: 262 kPa = 2.62 bar). |
-| `leftRearTireStatus` | `0` | Statut pneu arrière gauche | `0` = OK. |
-| `rightRearTirepressure` | `252` | Pression pneu arrière droit | Valeur de pression (ex: 252 kPa = 2.52 bar). |
-| `rightRearTireStatus` | `0` | Statut pneu arrière droit | `0` = OK. |
-| `rapidTireLeak` | `-1` | Détection de fuite rapide de pneu | `-1` = Pas de fuite ou système inactif / non configuré. |
+| `tirepressureSystem` | `0` | Système TPMS global | Statut du TPMS. `-1` = Inconnu, `0` = OK, `> 0` = Anomalie détectée. |
+| `tirePressUnit` | `3` | Unité de pression | Unité configurée : `1` = BAR, `2` = PSI, `3` = KPA, `-1` = UNKNOWN. |
+| `leftFrontTirepressure` | `266` | Pression pneu avant gauche | Valeur de pression (ex: `266` kPa = 2,66 bar). |
+| `leftFrontTireStatus` | `0` | Statut pneu avant gauche | `-1` = Inconnu, `0` = OK, `> 0` = Problème (ex: sous-pression). |
+| `rightFrontTirepressure` | `261` | Pression pneu avant droit | Valeur de pression (ex: `261` kPa = 2,61 bar). |
+| `rightFrontTireStatus` | `0` | Statut pneu avant droit | `-1` = Inconnu, `0` = OK, `> 0` = Problème. |
+| `leftRearTirepressure` | `262` | Pression pneu arrière gauche | Valeur de pression (ex: `262` kPa = 2,62 bar). |
+| `leftRearTireStatus` | `0` | Statut pneu arrière gauche | `-1` = Inconnu, `0` = OK, `> 0` = Problème. |
+| `rightRearTirepressure` | `252` | Pression pneu arrière droit | Valeur de pression (ex: `252` kPa = 2,52 bar). |
+| `rightRearTireStatus` | `0` | Statut pneu arrière droit | `-1` = Inconnu, `0` = OK, `> 0` = Problème. |
+| `rapidTireLeak` | `-1` | Détection de fuite rapide de pneu | Indicateur de fuite rapide : `-1` = Inconnu, `0` = Pas de fuite, `> 0` = Fuite rapide détectée. |
 
 ---
 
@@ -144,24 +144,24 @@ Ce document répertorie, catégorise et explique chaque clé de données retourn
 | Clé | Valeur exemple | Catégorie / Signification | Explication & Notes |
 | :--- | :---: | :--- | :--- |
 | `speed` | `0` | Vitesse actuelle du véhicule | Vitesse en km/h (`0` à l'arrêt). |
-| `powerGear` | `1` | Position de la boîte de vitesses (Rapport) | **Doute** : `1` correspond généralement à la position Parking (P) ou Point Mort (N). |
-| `epb` | `-1` | Frein de parking électrique (EPB) | **Doute** : `-1` indique un état indéterminé ou inactif à l'arrêt. |
-| `brakingSystem` | `0` | Système de freinage global | Statut du système de freinage. `0` = Normal / OK. |
-| `steeringSystem` | `0` | Système de direction assistée | Statut de la direction. `0` = Normal / OK. |
-| `eps` | `0` | Direction Assistée Électrique (EPS) | Statut EPS. `0` = Inactif ou Normal. |
-| `esp` | `0` | Contrôle de Trajectoire (ESP / ESC) | Statut de l'ESP. `0` = Inactif ou Normal. |
-| `abs` | `0` | Système d'Antiblocage des Roues (ABS) | Statut de l'ABS. `0` = Inactif ou Normal. |
-| `srs` | `0` | Système d'Airbags (SRS) | Statut des airbags. `0` = Normal. |
-| `svs` | `-1` | Voyant de maintenance (Service Vehicle Soon)| `-1` = Éteint / Pas de défaut détecté. |
-| `ins` | `-1` | Système d'instruments ou navigation | **Doute** : Raccourci pour "Instrument System" ou "Inertial Navigation System". `-1` = Inactif ou en veille. |
-| `ect` | `0` | Température du liquide de refroidissement | Température du liquide (ICE). `0` = Froid ou non applicable. |
-| `ectValue` | `-1` | Valeur brute température de refroidissement | `-1` = Non disponible / moteur éteint. |
-| `oilPressureSystem` | `0` | Système de pression d'huile moteur | `0` = OK ou non applicable (moteur coupé). |
-| `lightStopStatus` | `0` | Statut des feux stop / d'arrêt | `0` = Éteints. |
-| `sentryStatus` | `2` | Mode Sentinelle (Sentry Mode) | `2` = Mode sentinelle activé / armé. |
-| `repairModeSwitch` | `'0'` | Mode Réparation / Atelier | `'0'` = Désactivé (mode normal). |
-| `upgradeStatus` | `0` | Statut de mise à jour système | `0` = Normal / Pas de mise à jour en cours. |
-| `gl` | `0` | Niveau de pente ou autre paramètre | **Doute** : Peut faire référence à "Grade Level" (angle de pente), "Gear Lever" (levier de vitesse) ou capteur de luminosité globale. Indique `0`. |
+| `powerGear` | `1` | État de démarrage/alimentation (Power Gear) | `1` = Éteint (OFF) 💤, `3` = Allumé/Démarré (ON) ⚡, `-1` = Inconnu. (Représente l'allumage réel du véhicule). |
+| `epb` | `-1` | Frein de parking électrique (EPB) | Indicateur d'état du frein. `-1` = Télémétrie obsolète ou voiture endormie. |
+| `brakingSystem` | `0` | Système de freinage global | Statut d'alerte : `-1` = Inconnu, `0` = OK, `> 0` = Anomalie détectée. |
+| `steeringSystem` | `0` | Système de direction assistée | Statut d'alerte : `-1` = Inconnu, `0` = OK, `> 0` = Anomalie détectée. |
+| `eps` | `0` | Direction Assistée Électrique (EPS) | Statut d'alerte : `-1` = Inconnu, `0` = OK, `> 0` = Anomalie détectée. |
+| `esp` | `0` | Contrôle de Trajectoire (ESP / ESC) | Statut d'alerte : `-1` = Inconnu, `0` = OK, `> 0` = Anomalie détectée. |
+| `absWarning` | `0` | Témoin d'alerte ABS | Témoin d'alerte : `-1` = Inconnu, `0` = Éteint (normal), `> 0` = Allumé (anomalie). |
+| `srs` | `0` | Système d'Airbags (SRS) | Statut d'alerte : `-1` = Inconnu, `0` = OK, `> 0` = Anomalie détectée. |
+| `svs` | `-1` | Voyant de maintenance (Service Vehicle Soon)| Statut d'alerte : `-1` = Inconnu (télémétrie obsolète), `0` = Éteint (normal), `> 0` = Allumé (maintenance requise). |
+| `ins` | `-1` | Système d'instruments ou navigation | Statut d'alerte : `-1` = Inconnu, `0` = OK, `> 0` = Anomalie détectée. |
+| `ect` | `0` | Température du liquide de refroidissement | Statut d'alerte : `-1` = Inconnu, `0` = OK, `> 0` = Température anormale. |
+| `ectValue` | `-1` | Valeur brute température de refroidissement | Valeur brute en °C. `-1` = Non disponible. |
+| `oilPressureSystem` | `0` | Système de pression d'huile moteur | Statut d'alerte : `-1` = Inconnu, `0` = OK, `> 0` = Pression anormale. |
+| `lightStopStatus` | `0` | Statut des feux stop / d'arrêt | `-1` = Inconnu, `0` = Éteints, `> 0` = Allumés. |
+| `sentryStatus` | `2` | Mode Sentinelle (Sentry Mode) | `2` = Activé / armé, `0` = Désactivé. |
+| `repairModeSwitch` | `'0'` | Mode Réparation / Atelier | `'0'` = Désactivé, `'1'` = Activé. |
+| `upgradeStatus` | `0` | Statut de mise à jour système | Statut d'alerte : `-1` = Inconnu, `0` = Normal (pas de mise à jour), `> 0` = En cours / problème de mise à jour. |
+| `gl` | `0` | Puissance de la batterie haute tension | Puissance instantanée de la batterie de traction en Watts (W). |
 
 ---
 
@@ -179,7 +179,7 @@ Cette section répertorie les clés renvoyées par l'endpoint de récupération 
 | `brandName` | `"BYD"` | Marque du véhicule | Nom du constructeur (`BYD`). |
 | `carType` | `0` | Type de voiture | Identifiant du type de véhicule. |
 | `defaultCar` | `1` | Véhicule principal / défaut | `1` = Véhicule sélectionné par défaut sur l'application. |
-| `energyType` | `"0"` | Motorisation / Énergie | `"0"` = Véhicule Électrique (EV) ⚡. |
+| `energyType` | `"0"` | Motorisation / Énergie | Type d'énergie du véhicule : `0` = EV ⚡, `1` = ICE (thermique) ⛽, `2` = HYBRID 🔌, `-1` = UNKNOWN. |
 | `modelId` | `15` | ID interne du modèle | Identifiant numérique du modèle. |
 | `modelName` | `"BYD DOLPHIN"` | Nom du modèle | Modèle commercial du véhicule. |
 | `outModelType` | `"BYD DOLPHIN"` | Type commercial externe | Modèle commercial. |
@@ -190,7 +190,7 @@ Cette section répertorie les clés renvoyées par l'endpoint de récupération 
 | `vin` | `"LC0CE4CB3P0515397"` | VIN | Numéro d'identification du véhicule. |
 | `yunActiveTime` | `1720224000000` | Date d'activation cloud | Date d'activation des services connectés cloud. |
 | `cfPic` | *Objet* | Images et visuels | Contient les URLs des rendus 3D/photos du véhicule (cf. ci-dessous). |
-| `vehicleFunLearnInfo` | *Objet* | Fonctionnalités supportées | Dictionnaire de configuration des options du véhicule (cf. ci-dessous). |
+| `vehicleFunLearnInfo` | *Objet* | Fonctionnalités supportées | Dictionnaire d'options apprises par le véhicule (`dict[str, int]`, cf. ci-dessous). |
 
 ### 🖼️ Détail des Visuels (`cfPic`)
 
@@ -234,21 +234,21 @@ Cette section répertorie les clés renvoyées par l'endpoint de contrôle et de
 
 | Clé | Valeur exemple | Catégorie / Signification | Explication & Notes |
 | :--- | :---: | :--- | :--- |
-| `acSwitch` | `0` | Interrupteur climatisation (A/C) | `0` = Éteinte 🔴, `1` = Allumée 🟢. |
-| `airConditioningMode` | `0` | Mode de fonctionnement A/C | Mode actif de la climatisation (ex : Auto, Manuel, Éco). |
-| `cycleChoice` | `1` | Recyclage d'air | `1` = Air intérieur (recirculation) / Air extérieur. |
-| `tempInCar` | `-129` | Température intérieure (°C) | Température mesurée dans l'habitacle. `-129` est une valeur hors limites indiquant que le capteur est éteint. |
-| `tempOutCar` | `0` | Température extérieure (°C) | Température mesurée à l'extérieur du véhicule. |
-| `mainSettingTemp` | `0` | Consigne conducteur (°C) | Température de consigne de climatisation côté conducteur. |
-| `copilotSettingTemp` | `0` | Consigne passager (°C) | Température de consigne de climatisation côté passager. |
-| `vdeTempRangeMin` | `17` | Consigne minimale (°C) | Limite minimale réglable de la climatisation (ici `17°C`). |
-| `vdeTempRangeMax` | `33` | Consigne maximale (°C) | Limite maximale réglable de la climatisation (ici `33°C`). |
-| `steeringWheelHeatState` | `0` | Chauffage du volant | `0` = Désactivé. |
-| `mainSeatHeatState` | `1` | Chauffage siège conducteur | `1` = Chauffage actif (ex : Niveau 1). |
-| `copilotSeatHeatState` | `1` | Chauffage siège passager | `1` = Chauffage actif (ex : Niveau 1). |
-| `frontDefrostStatus` | `0` | Dégivrage pare-brise avant | `0` = Désactivé. |
-| `electricDefrostStatus` | `0` | Dégivrage électrique arrière | `0` = Désactivé. |
-| `refrigeratorState` | `-1` | Réfrigérateur de bord | `-1` = Non installé ou non applicable. |
+| `acSwitch` | `0` | Interrupteur climatisation (A/C) | `0` = Éteinte 🔴, `1` = Allumée 🟢, `-1` = Inconnu. |
+| `airConditioningMode` | `0` | Mode de fonctionnement A/C | Mode actif de la climatisation : `0` = OFF, `1` = AUTO, `2` = MANUAL, `-1` = UNKNOWN. |
+| `cycleChoice` | `1` | Recyclage d'air | Recyclage d'air (AirCirculationMode) : `0` = UNAVAILABLE, `1` = EXTERNAL, `2` = INTERNAL, `-1` = UNKNOWN. |
+| `tempInCar` | `-129` | Température intérieure (°C) | Température mesurée dans l'habitacle. `-129` indique que le capteur est inactif. |
+| `tempOutCar` | `0` | Température extérieure (°C) | Température extérieure. |
+| `mainSettingTemp` | `0` | Consigne conducteur (°C) | Consigne côté conducteur. |
+| `copilotSettingTemp` | `0` | Consigne passager (°C) | Consigne côté passager. |
+| `vdeTempRangeMin` | `17` | Consigne minimale (°C) | Limite minimale réglable (présent uniquement dans `raw`). |
+| `vdeTempRangeMax` | `33` | Consigne maximale (°C) | Limite maximale réglable (présent uniquement dans `raw`). |
+| `steeringWheelHeatState` | `0` | Chauffage du volant | `-1` = Allumé (ON), `1` = Éteint (OFF). La valeur `0` n'est pas standard et correspond à OFF. |
+| `mainSeatHeatState` | `1` | Chauffage siège conducteur | Même échelle (`SeatHeatVentState`) : `-1` = Inconnu, `0` = Pas de données, `1` = Éteint, `2` = Faible, `3` = Fort. |
+| `copilotSeatHeatState` | `1` | Chauffage siège passager | Même échelle (`SeatHeatVentState`) : `-1` = Inconnu, `0` = Pas de données, `1` = Éteint, `2` = Faible, `3` = Fort. |
+| `frontDefrostStatus` | `0` | Dégivrage pare-brise avant | `-1` = Inconnu, `0` = Désactivé, `> 0` = Activé. |
+| `electricDefrostStatus` | `0` | Dégivrage électrique arrière | `-1` = Inconnu, `0` = Désactivé, `> 0` = Activé. |
+| `refrigeratorState` | `-1` | Réfrigérateur de bord | `-1` = Non installé ou inconnu, `0` = Désactivé, `> 0` = Activé. |
 
 ---
 
@@ -262,7 +262,7 @@ Cette section répertorie les clés renvoyées par l'endpoint de gestion et prog
 | :--- | :---: | :--- | :--- |
 | `soc` | `75` | Niveau de batterie (SoC) | Pourcentage de charge actuel de la batterie de traction. |
 | `connectState` | `0` | Statut du câble de charge | `0` = Débranché 🔴, `1` = Branché 🟢. |
-| `chargingState` | `15` | État logique de la recharge | Code indiquant le statut de charge. `15` = Inactif (non en cours de charge). |
+| `chargingState` | `15` | État logique de la recharge | Code de statut. `15` = Inactif (non en cours de charge). Note : l'endpoint de temps réel utilise le code `-1` pour le même état. |
 | `fullHour` | `-1` | Heures restantes avant charge complète | Temps estimé restant en heures. `-1` = Non applicable. |
 | `fullMinute` | `-1` | Minutes restantes avant charge complète | Temps estimé restant en minutes. `-1` = Non applicable. |
 | `waitStatus` | `0` | Statut d'attente | `0` = Prêt / Pas d'attente active. |

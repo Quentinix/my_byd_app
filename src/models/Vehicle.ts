@@ -55,4 +55,12 @@ export class Vehicle {
     this.energyData = await this.client.getVehicleEnergy(this.vin, powerType);
     return this.energyData;
   }
+
+  /**
+   * Envoie la commande pour fermer toutes les vitres.
+   */
+  public async closeWindows(controlPin: string): Promise<any> {
+    // Exécution de la commande
+    return this.client.closeWindows(this.vin, controlPin);
+  }
 }

@@ -57,7 +57,20 @@ export class ConsoleView {
     console.log("4. Recharge intelligente (getVehicleCharging)");
     console.log("5. Consommation énergie (getVehicleEnergy)");
     console.log("6. Sélectionner / Changer de VIN actif (VIN actuel : " + (currentVin || "Aucun") + ")");
+    console.log("7. Gestion des commandes possibles");
     console.log("0. Quitter");
+    console.log("==================================================");
+  }
+
+  /**
+   * Affiche le menu des commandes.
+   */
+  public showCommandsMenu(): void {
+    console.log("\n==================================================");
+    console.log("⚙️  GESTION DES COMMANDES DU VÉHICULE");
+    console.log("==================================================");
+    console.log("1. Remonter toutes les vitres");
+    console.log("A. Retour au menu principal");
     console.log("==================================================");
   }
 

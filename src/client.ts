@@ -1,5 +1,6 @@
 import * as crypto from "crypto";
 import { BangcleCodec } from "./crypto/bangcle";
+import { decodeResponseEnvelope } from "./crypto/envelope";
 import { md5Hex, pwdLoginKey, sha1Mixed, computeCheckcode } from "./crypto/hashing";
 import { buildSignString } from "./crypto/signing";
 import { aesEncryptHex, aesDecryptUtf8 } from "./crypto/aes";
@@ -9,7 +10,9 @@ import {
   getVehicleGps,
   getVehicleHvac,
   getVehicleCharging,
-  getVehicleEnergy
+  getVehicleEnergy,
+  closeWindows,
+  verifyCommandAccess
 } from "./api";
 import {
   BydVehicle,
@@ -297,7 +300,16 @@ export class BydClient {
 
     if (!response.ok) {
       const text = await response.text();
-      throw new Error(`HTTP ${response.status} depuis ${endpoint}: ${text.substring(0, 200)}`);
+      let decodedError = text;
+      try {
+        const errorJson = JSON.parse(text);
+        if (errorJson && typeof errorJson === "object" && "response" in errorJson && typeof errorJson.response === "string") {
+          decodedError = decodeResponseEnvelope(this.codec, errorJson.response);
+        }
+      } catch (e) {
+        // Ignorer les erreurs de déchiffrement et conserver le message brut
+      }
+      throw new Error(`HTTP ${response.status} depuis ${endpoint}: ${decodedError}`);
     }
 
     const text = await response.text();
@@ -317,13 +329,7 @@ export class BydClient {
       throw new Error(`Payload de réponse vide depuis ${endpoint}`);
     }
 
-    const decodedBuffer = this.codec.decodeEnvelope(responseStr);
-    let decodedText = decodedBuffer.toString("utf-8").trim();
-
-    // Enlever un préfixe stray 'F' devant un JSON valide ({ ou [)
-    if (decodedText.startsWith("F{") || decodedText.startsWith("F[")) {
-      decodedText = decodedText.substring(1);
-    }
+    const decodedText = decodeResponseEnvelope(this.codec, responseStr);
 
     try {
       return JSON.parse(decodedText);
@@ -402,5 +408,12 @@ export class BydClient {
    */
   public async getVehicleEnergy(vin: string, powerType: string = "0"): Promise<VehicleEnergyData> {
     return getVehicleEnergy(this, vin, powerType);
+  }
+
+  /**
+   * Envoie la commande de remontée des vitres.
+   */
+  public async closeWindows(vin: string, controlPin: string): Promise<any> {
+    return closeWindows(this, vin, controlPin);
   }
 }

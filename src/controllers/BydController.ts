@@ -1,6 +1,7 @@
 import { BydClient } from "../client";
 import { Vehicle } from "../models/Vehicle";
 import { ConsoleView } from "../views/ConsoleView";
+import { askControlPin } from "../views/PinPrompt";
 
 export class BydController {
   private vehicle: Vehicle | null = null;
@@ -62,7 +63,7 @@ export class BydController {
     let active = true;
     while (active) {
       this.view.showMenu(this.vehicle ? this.vehicle.vin : null);
-      const choice = await this.view.askQuestion("👉 Choisissez une option (0-6) : ");
+      const choice = await this.view.askQuestion("👉 Choisissez une option (0-7) : ");
       const option = choice.trim();
 
       if (option === "0") {
@@ -76,7 +77,7 @@ export class BydController {
         continue;
       }
 
-      if (["1", "2", "3", "4", "5"].includes(option)) {
+      if (["1", "2", "3", "4", "5", "7"].includes(option)) {
         if (!this.vehicle) {
           this.view.showError("❌ Erreur : Aucun VIN actif n'est défini. Veuillez d'abord sélectionner un VIN actif (Option 6).");
           continue;
@@ -117,6 +118,10 @@ export class BydController {
               const energyData = await this.vehicle.refreshEnergy(type);
               this.view.showEnergyData(energyData);
               break;
+
+            case "7":
+              await this.handleCommands();
+              break;
           }
         } catch (err: any) {
           this.view.showError(`❌ Erreur lors de l'exécution de la requête : ${err.message || err}`);
@@ -124,7 +129,7 @@ export class BydController {
         continue;
       }
 
-      this.view.showError("❌ Option invalide. Veuillez choisir un chiffre entre 0 et 6.");
+      this.view.showError("❌ Option invalide. Veuillez choisir un chiffre entre 0 et 7.");
     }
   }
 
@@ -161,6 +166,49 @@ export class BydController {
       }
     } catch (err: any) {
       this.view.showError(`❌ Erreur lors de la récupération des véhicules : ${err.message || err}`);
+    }
+  }
+
+  /**
+   * Gère le sous-menu de commandes sur le véhicule actif.
+   */
+  private async handleCommands(): Promise<void> {
+    if (!this.vehicle) return;
+    
+    let inCommands = true;
+    while (inCommands) {
+      this.view.showCommandsMenu();
+      const choice = await this.view.askQuestion("👉 Choisissez une commande (1 ou A) : ");
+      const cmd = choice.trim().toLowerCase();
+
+      if (cmd === "a") {
+        inCommands = false;
+        this.view.showInfo("ℹ️ Retour au menu principal.");
+        break;
+      }
+
+      if (cmd === "1") {
+        // Commande 1 : Remonter les vitres
+        this.view.showInfo(`\n🚗 Commande sélectionnée : Remonter toutes les vitres pour le véhicule (VIN: ${this.vehicle.vin})`);
+        
+        // Invite du code PIN de contrôle
+        const pin = await askControlPin(this.view);
+        if (!pin) {
+          continue;
+        }
+
+        try {
+          this.view.showInfo("📡 Execution de la commande...");
+
+          // Appel de la méthode d'API
+           const res = await this.vehicle.closeWindows(pin);
+        } catch (err: any) {
+          this.view.showError(`❌ Erreur lors de l'exécution de la commande : ${err.message || err}`);
+        }
+        continue;
+      }
+
+      this.view.showError("❌ Option invalide. Veuillez choisir '1' ou 'A'.");
     }
   }
 }

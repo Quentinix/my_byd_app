@@ -1,5 +1,5 @@
-import { BydClient } from "../client";
-import { VehicleRealtimeData } from "../interfaces";
+import { BydClient } from "./client";
+import { VehicleRealtimeData } from "../interfaces/telemetry";
 
 /**
  * Détermine si le payload brut contient des données réelles et utilisables.

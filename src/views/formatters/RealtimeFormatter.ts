@@ -1,4 +1,4 @@
-import { VehicleRealtimeData } from "../../interfaces";
+import { VehicleRealtimeData } from "../../interfaces/telemetry";
 
 /**
  * Formate et affiche dans la console les données de temps réel du véhicule.

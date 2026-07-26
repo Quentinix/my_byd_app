@@ -1,4 +1,4 @@
-import { VehicleEnergyData } from "../../interfaces";
+import { VehicleEnergyData } from "../../interfaces/telemetry";
 
 /**
  * Formate et affiche dans la console les statistiques de consommation d'énergie du véhicule.

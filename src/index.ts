@@ -1,5 +1,5 @@
 import * as dotenv from "dotenv";
-import { BydClient } from "./client";
+import { BydClient } from "./api/client";
 import { ConsoleView } from "./views/ConsoleView";
 import { BydController } from "./controllers/BydController";
 

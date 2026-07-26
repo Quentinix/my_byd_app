@@ -1,4 +1,4 @@
-import { VehicleChargingData } from "../../interfaces";
+import { VehicleChargingData } from "../../interfaces/telemetry";
 
 /**
  * Formate et affiche dans la console les données du système de recharge du véhicule.

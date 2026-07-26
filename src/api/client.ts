@@ -1,60 +1,36 @@
 import * as crypto from "crypto";
-import { BangcleCodec } from "./crypto/bangcle";
-import { decodeResponseEnvelope } from "./crypto/envelope";
-import { md5Hex, pwdLoginKey, sha1Mixed, computeCheckcode } from "./crypto/hashing";
-import { buildSignString } from "./crypto/signing";
-import { aesEncryptHex, aesDecryptUtf8 } from "./crypto/aes";
-import {
-  getVehicles,
-  getVehicleRealtime,
-  getVehicleGps,
-  getVehicleHvac,
-  getVehicleCharging,
-  getVehicleEnergy,
-  closeWindows,
-  verifyCommandAccess
-} from "./api";
-import {
-  BydVehicle,
-  DeviceProfile,
-  BydConfig,
-  StandByCar,
-  VehicleRealtimeData,
-  VehicleGpsData,
-  VehicleHvacData,
-  VehicleChargingData,
-  VehicleEnergyData
-} from "./interfaces";
-
-export * from "./interfaces";
+import { BangcleCodec } from "../crypto/bangcle";
+import { decodeResponseEnvelope } from "../crypto/envelope";
+import { md5Hex, sha1Mixed, computeCheckcode } from "../crypto/hashing";
+import { buildSignString } from "../crypto/signing";
+import { aesEncryptHex, aesDecryptUtf8 } from "../crypto/aes";
+import { Session } from "./session";
+import { login } from "./auth";
+import { getVehicles } from "./vehicles";
+import { getVehicleRealtime } from "./realtime";
+import { getVehicleGps } from "./gps";
+import { getVehicleHvac } from "./hvac";
+import { getVehicleCharging } from "./charging";
+import { getVehicleEnergy } from "./energy";
+import { closeWindows, lockVehicle } from "./commands";
+import { BydConfig, DeviceProfile } from "../interfaces/config";
+import { BydVehicle } from "../interfaces/vehicle";
+import { VehicleChargingData, VehicleEnergyData, VehicleGpsData, VehicleHvacData, VehicleRealtimeData } from "../interfaces/telemetry";
 
 
-export class Session {
-  public user_id: string;
-  public sign_token: string;
-  public encry_token: string;
-
-  constructor(user_id: string, sign_token: string, encry_token: string) {
-    this.user_id = user_id;
-    this.sign_token = sign_token;
-    this.encry_token = encry_token;
-  }
-
-  public contentKey(): string {
-    return md5Hex(this.encry_token);
-  }
-
-  public signKey(): string {
-    return md5Hex(this.sign_token);
-  }
-}
 
 export class BydClient {
   public config: BydConfig;
   private codec: BangcleCodec;
   private session: Session | null = null;
 
-  constructor(config: Pick<BydConfig, "username" | "password"> & Partial<Omit<BydConfig, "username" | "password" | "device">> & { device?: Partial<DeviceProfile> }, codecPath?: string) {
+  constructor(
+    config: Pick<BydConfig, "username" | "password"> &
+      Partial<Omit<BydConfig, "username" | "password" | "device">> & {
+        device?: Partial<DeviceProfile>;
+      },
+    codecPath?: string
+  ) {
     const username = config.username;
     const derivedImeiMd5 = md5Hex(username);
 
@@ -96,98 +72,7 @@ export class BydClient {
    * Effectue l'authentification auprès de l'API BYD et stocke les jetons de session.
    */
   public async login(): Promise<void> {
-    const nowMs = Date.now();
-    const randomHex = crypto.randomBytes(16).toString("hex").toUpperCase();
-    const serviceTime = String(Date.now());
-
-    const inner = {
-      agreeStatus: "0",
-      agreementType: "[1,2]",
-      appInnerVersion: this.config.app_inner_version,
-      appVersion: this.config.app_version,
-      deviceName: `${this.config.device.mobile_brand}${this.config.device.mobile_model}`,
-      deviceType: this.config.device.device_type,
-      imeiMD5: this.config.device.imei_md5,
-      isAuto: this.config.is_auto,
-      mobileBrand: this.config.device.mobile_brand,
-      mobileModel: this.config.device.mobile_model,
-      networkType: this.config.device.network_type,
-      osType: this.config.device.os_type,
-      osVersion: this.config.device.os_version,
-      random: randomHex,
-      softType: this.config.soft_type,
-      timeStamp: String(nowMs),
-      timeZone: this.config.time_zone,
-    };
-
-    const encryData = aesEncryptHex(
-      JSON.stringify(inner),
-      pwdLoginKey(this.config.password)
-    );
-
-    const passwordMd5 = md5Hex(this.config.password);
-    const signFields: Record<string, string> = {
-      ...inner,
-      appName: "pyBYD+0.0.72",
-      countryCode: this.config.country_code,
-      functionType: "pwdLogin",
-      identifier: this.config.username,
-      identifierType: "0",
-      language: this.config.language,
-      reqTimestamp: String(nowMs),
-    };
-
-    const sign = sha1Mixed(buildSignString(signFields, passwordMd5));
-
-    const outer: Record<string, any> = {
-      appName: "pyBYD+0.0.72",
-      countryCode: this.config.country_code,
-      encryData: encryData,
-      functionType: "pwdLogin",
-      identifier: this.config.username,
-      identifierType: "0",
-      imeiMD5: this.config.device.imei_md5,
-      isAuto: this.config.is_auto,
-      language: this.config.language,
-      reqTimestamp: String(nowMs),
-      sign: sign,
-      signKey: this.config.password,
-      ostype: this.config.device.ostype,
-      imei: this.config.device.imei,
-      mac: this.config.device.mac,
-      model: this.config.device.model,
-      sdk: this.config.device.sdk,
-      mod: this.config.device.mod,
-      serviceTime: serviceTime,
-    };
-
-    outer.checkcode = computeCheckcode(outer);
-
-    const response = await this.postSecure("/app/account/login", outer);
-    
-    const code = String(response.code);
-    if (code !== "0") {
-      throw new Error(`Login échoué: code=${code} message=${response.message || ""}`);
-    }
-
-    const respondData = response.respondData;
-    if (!respondData) {
-      throw new Error("Réponse de login manquante : respondData");
-    }
-
-    const plaintext = aesDecryptUtf8(respondData, pwdLoginKey(this.config.password));
-    const decryptedJson = JSON.parse(plaintext);
-    
-    const token = decryptedJson.token;
-    if (!token || !token.userId || !token.signToken || !token.encryToken) {
-      throw new Error("Réponse de login manquante : champs du token de session");
-    }
-
-    this.session = new Session(
-      String(token.userId),
-      String(token.signToken),
-      String(token.encryToken)
-    );
+    this.session = await login(this);
   }
 
   /**
@@ -203,7 +88,10 @@ export class BydClient {
   /**
    * Envoie une requête chiffrée et signée à un endpoint exigeant une session.
    */
-  public async postTokenJson(endpoint: string, innerPayload: Record<string, any>): Promise<any> {
+  public async postTokenJson(
+    endpoint: string,
+    innerPayload: Record<string, any>
+  ): Promise<any> {
     const session = await this.ensureSession();
     const nowMs = Date.now();
     const contentKey = session.contentKey();
@@ -246,7 +134,7 @@ export class BydClient {
 
     const response = await this.postSecure(endpoint, outer);
     const code = String(response.code);
-    
+
     // Détection de l'expiration de session
     if (code === "1002" || code === "1005" || code === "1010") {
       this.session = null;
@@ -279,7 +167,10 @@ export class BydClient {
    * Effectue l'enveloppement Bangcle de la requête extérieure, envoie la requête HTTP POST,
    * puis déchiffre l'enveloppe retournée.
    */
-  private async postSecure(endpoint: string, outerPayload: Record<string, any>): Promise<any> {
+  public async postSecure(
+    endpoint: string,
+    outerPayload: Record<string, any>
+  ): Promise<any> {
     const compactJson = JSON.stringify(outerPayload);
     const encodedEnvelope = this.codec.encodeEnvelope(compactJson);
 
@@ -303,7 +194,12 @@ export class BydClient {
       let decodedError = text;
       try {
         const errorJson = JSON.parse(text);
-        if (errorJson && typeof errorJson === "object" && "response" in errorJson && typeof errorJson.response === "string") {
+        if (
+          errorJson &&
+          typeof errorJson === "object" &&
+          "response" in errorJson &&
+          typeof errorJson.response === "string"
+        ) {
           decodedError = decodeResponseEnvelope(this.codec, errorJson.response);
         }
       } catch (e) {
@@ -334,7 +230,9 @@ export class BydClient {
     try {
       return JSON.parse(decodedText);
     } catch (e: any) {
-      throw new Error(`La réponse décryptée de ${endpoint} n'est pas un JSON valide : ${decodedText.substring(0, 64)}`);
+      throw new Error(
+        `La réponse décryptée de ${endpoint} n'est pas un JSON valide : ${decodedText.substring(0, 64)}`
+      );
     }
   }
 
@@ -406,7 +304,10 @@ export class BydClient {
    * Récupère les données de consommation d'énergie.
    * powerType : "0" (EV), "1" (ICE), ou "2" (Hybrid)
    */
-  public async getVehicleEnergy(vin: string, powerType: string = "0"): Promise<VehicleEnergyData> {
+  public async getVehicleEnergy(
+    vin: string,
+    powerType: string = "0"
+  ): Promise<VehicleEnergyData> {
     return getVehicleEnergy(this, vin, powerType);
   }
 
@@ -415,5 +316,12 @@ export class BydClient {
    */
   public async closeWindows(vin: string, controlPin: string): Promise<any> {
     return closeWindows(this, vin, controlPin);
+  }
+
+  /**
+   * Envoie la commande de fermeture / verrouillage du véhicule.
+   */
+  public async lockVehicle(vin: string, controlPin: string): Promise<any> {
+    return lockVehicle(this, vin, controlPin);
   }
 }

@@ -1,4 +1,4 @@
-import { BydClient } from "../client";
+import { BydClient } from "../api/client";
 import { Vehicle } from "../models/Vehicle";
 import { ConsoleView } from "../views/ConsoleView";
 import { askControlPin } from "../views/PinPrompt";
@@ -178,7 +178,7 @@ export class BydController {
     let inCommands = true;
     while (inCommands) {
       this.view.showCommandsMenu();
-      const choice = await this.view.askQuestion("👉 Choisissez une commande (1 ou A) : ");
+      const choice = await this.view.askQuestion("👉 Choisissez une commande (1, 2 ou A) : ");
       const cmd = choice.trim().toLowerCase();
 
       if (cmd === "a") {
@@ -187,10 +187,7 @@ export class BydController {
         break;
       }
 
-      if (cmd === "1") {
-        // Commande 1 : Remonter les vitres
-        this.view.showInfo(`\n🚗 Commande sélectionnée : Remonter toutes les vitres pour le véhicule (VIN: ${this.vehicle.vin})`);
-        
+      if (["1", "2"].includes(cmd)) {
         // Invite du code PIN de contrôle
         const pin = await askControlPin(this.view);
         if (!pin) {
@@ -198,17 +195,25 @@ export class BydController {
         }
 
         try {
-          this.view.showInfo("📡 Execution de la commande...");
-
-          // Appel de la méthode d'API
-           const res = await this.vehicle.closeWindows(pin);
+          this.view.showInfo("📡 Exécution de la commande...");
+          switch(cmd) {
+            case "1":
+              await this.vehicle.closeWindows(pin);
+              this.view.showInfo("✅ Commande de remontée des vitres envoyée avec succès.");
+              break;
+            case "2":
+              await this.vehicle.lockVehicle(pin);
+              this.view.showInfo("✅ Commande de fermeture du véhicule envoyée avec succès.");
+              break;
+          }
         } catch (err: any) {
           this.view.showError(`❌ Erreur lors de l'exécution de la commande : ${err.message || err}`);
         }
+
         continue;
       }
 
-      this.view.showError("❌ Option invalide. Veuillez choisir '1' ou 'A'.");
+      this.view.showError("❌ Option invalide. Veuillez choisir '1', '2' ou 'A'.");
     }
   }
 }

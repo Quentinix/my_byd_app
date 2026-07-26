@@ -1,11 +1,5 @@
-import { BydClient } from "../client";
-import {
-  VehicleRealtimeData,
-  VehicleGpsData,
-  VehicleHvacData,
-  VehicleChargingData,
-  VehicleEnergyData
-} from "../interfaces";
+import { BydClient } from "../api/client";
+import { VehicleChargingData, VehicleEnergyData, VehicleGpsData, VehicleHvacData, VehicleRealtimeData } from "../interfaces/telemetry";
 
 export class Vehicle {
   public realtimeData?: VehicleRealtimeData;
@@ -62,5 +56,13 @@ export class Vehicle {
   public async closeWindows(controlPin: string): Promise<any> {
     // Exécution de la commande
     return this.client.closeWindows(this.vin, controlPin);
+  }
+
+  /**
+   * Envoie la commande pour verrouiller / fermer le véhicule.
+   */
+  public async lockVehicle(controlPin: string): Promise<any> {
+    // Exécution de la commande
+    return this.client.lockVehicle(this.vin, controlPin);
   }
 }

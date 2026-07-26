@@ -1,4 +1,4 @@
-import { VehicleHvacData } from "../../interfaces";
+import { VehicleHvacData } from "../../interfaces/telemetry";
 
 /**
  * Formate et affiche dans la console les données du système de climatisation (HVAC).

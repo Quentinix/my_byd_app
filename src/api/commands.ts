@@ -1,13 +1,4 @@
-import { BydClient } from "../client";
-
-/**
- * [VÉRIFICATION D'ACCÈS AUX COMMANDES]
- * Effectue l'appel réseau réel pour vérifier l'autorisation de commande sur le Cloud BYD.
- */
-export async function verifyCommandAccess(client: BydClient, vin: string): Promise<any> {
-  const inner = client.buildInnerBase(vin);
-  return client.postTokenJson("/control/verifyCommandAccess", inner);
-}
+import { BydClient } from "./client";
 
 /**
  * [COMMANDE DE REMONTÉE DES VITRES]
@@ -26,3 +17,22 @@ export async function closeWindows(
 
   return client.postTokenJson("/control/window/changeWindowStatus", innerPayload);
 }
+
+/**
+ * [COMMANDE DE FERMETURE DU VÉHICULE]
+ * Cette commande envoie la requête vers l'API Cloud de BYD pour verrouiller / fermer le véhicule.
+ */
+export async function lockVehicle(
+  client: BydClient,
+  vin: string,
+  controlPin: string
+): Promise<any> {
+  const innerPayload = {
+    ...client.buildInnerBase(vin),
+    command: "lock",
+    commandPwd: controlPin, // PIN de contrôle requis par l'API BYD
+  };
+
+  return client.postTokenJson("/control/door/changeDoorStatus", innerPayload);
+}
+

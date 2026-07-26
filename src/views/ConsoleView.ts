@@ -1,12 +1,6 @@
 import * as readline from "readline";
-import {
-  VehicleRealtimeData,
-  VehicleGpsData,
-  VehicleHvacData,
-  VehicleChargingData,
-  VehicleEnergyData,
-  BydVehicle
-} from "../interfaces";
+import { VehicleRealtimeData, VehicleGpsData, VehicleHvacData, VehicleChargingData, VehicleEnergyData } from "../interfaces/telemetry";
+import { BydVehicle } from "../interfaces/vehicle";
 import { formatRealtimeData } from "./formatters/RealtimeFormatter";
 import { formatGpsData } from "./formatters/GpsFormatter";
 import { formatHvacData } from "./formatters/HvacFormatter";
@@ -16,14 +10,28 @@ import { formatEnergyData } from "./formatters/EnergyFormatter";
 export class ConsoleView {
   /**
    * Pose une question à l'utilisateur dans le terminal et retourne la réponse.
+   * @param query La question à poser.
+   * @param hideInput Si true, masque la saisie de l'utilisateur (utile pour les mots de passe / PIN).
    */
-  public askQuestion(query: string): Promise<string> {
+  public askQuestion(query: string, hideInput: boolean = false): Promise<string> {
     const rl = readline.createInterface({
       input: process.stdin,
       output: process.stdout,
     });
+
+    if (hideInput) {
+      (rl as any)._writeToOutput = function (stringToWrite: string) {
+        if ((rl as any).line) {
+          process.stdout.write("\r\x1b[K" + query + "*".repeat((rl as any).line.length));
+        } else {
+          process.stdout.write(stringToWrite);
+        }
+      };
+    }
+
     return new Promise((resolve) =>
       rl.question(query, (answer) => {
+        if (hideInput) console.log();
         rl.close();
         resolve(answer);
       })
@@ -70,6 +78,7 @@ export class ConsoleView {
     console.log("⚙️  GESTION DES COMMANDES DU VÉHICULE");
     console.log("==================================================");
     console.log("1. Remonter toutes les vitres");
+    console.log("2. Fermer / Verrouiller le véhicule");
     console.log("A. Retour au menu principal");
     console.log("==================================================");
   }

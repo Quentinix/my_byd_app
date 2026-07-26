@@ -1,5 +1,5 @@
-import { BydClient } from "../client";
-import { BydVehicle } from "../interfaces";
+import { BydClient } from "./client";
+import { BydVehicle } from "../interfaces/vehicle";
 
 /**
  * Récupère la liste de tous les véhicules enregistrés sur le compte.

@@ -1,6 +1,6 @@
 import * as fs from "fs";
 import * as path from "path";
-import { BangcleTables } from "../interfaces";
+import { BangcleTables } from "../interfaces/crypto";
 
 const TABLE_SPECS = [
   { name: "inv_round", length: 0x28000 },

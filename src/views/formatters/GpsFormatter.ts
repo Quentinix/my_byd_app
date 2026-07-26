@@ -1,4 +1,4 @@
-import { VehicleGpsData } from "../../interfaces";
+import { VehicleGpsData } from "../../interfaces/telemetry";
 
 /**
  * Formate et affiche dans la console les coordonnées GPS du véhicule.

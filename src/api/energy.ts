@@ -1,5 +1,5 @@
-import { BydClient } from "../client";
-import { VehicleEnergyData } from "../interfaces";
+import { VehicleEnergyData } from "../interfaces/telemetry";
+import { BydClient } from "./client";
 
 /**
  * Récupère les données de consommation d'énergie.
